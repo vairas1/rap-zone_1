@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="bg" cx="70%" cy="35%" r="95%">
+      <stop offset="0%" stop-color="#2A1B45"/>
+      <stop offset="45%" stop-color="#171029"/>
+      <stop offset="100%" stop-color="#0A0613"/>
+    </radialGradient>
+    <radialGradient id="glowP" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#7C3AED" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="micG" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E5E7EB"/>
+      <stop offset="100%" stop-color="#4B5563"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Base -->
+  <rect width="1600" height="900" fill="url(#bg)"/>
+
+  <!-- Soft purple glow behind rapper (no filter, just a radial gradient shape) -->
+  <ellipse cx="1210" cy="380" rx="420" ry="380" fill="url(#glowP)"/>
+
+  <!-- Rapper silhouette (right) -->
+  <g transform="translate(1020, 150)">
+    <ellipse cx="190" cy="180" rx="150" ry="170" fill="#0B0714"/>
+    <!-- head -->
+    <ellipse cx="190" cy="120" rx="46" ry="54" fill="#0B0714"/>
+    <!-- cap -->
+    <path d="M148,104 Q170,84 236,94 L240,110 L150,112 Z" fill="#150E24" stroke="#A855F7" stroke-width="1.5" stroke-opacity="0.5"/>
+    <!-- sunglasses -->
+    <rect x="158" y="112" width="26" height="14" rx="4" fill="#060409" stroke="#22D3EE" stroke-width="1.2" opacity="0.9"/>
+    <rect x="190" y="112" width="26" height="14" rx="4" fill="#060409" stroke="#22D3EE" stroke-width="1.2" opacity="0.9"/>
+    <!-- neck/shoulder hoodie -->
+    <path d="M90,360 C96,270 128,205 190,205 C252,205 284,270 290,360 Z" fill="#0B0714" stroke="#7C3AED" stroke-width="2" stroke-opacity="0.55"/>
+    <!-- arm to mic -->
+    <path d="M150,240 L92,214" stroke="#0B0714" stroke-width="26" stroke-linecap="round"/>
+    <!-- mic ball -->
+    <circle cx="80" cy="206" r="20" fill="url(#micG)" stroke="#374151" stroke-width="1.5"/>
+    <!-- neon rim lights -->
+    <path d="M110,340 Q126,255 150,215" stroke="#A855F7" stroke-width="4" fill="none" opacity="0.75"/>
+    <path d="M272,340 Q256,255 232,215" stroke="#22D3EE" stroke-width="3.5" fill="none" opacity="0.55"/>
+  </g>
+
+  <!-- Crown (top-left) -->
+  <g transform="translate(120, 90)">
+    <path d="M10,90 L40,20 L70,64 L100,10 L130,64 L160,20 L190,90 Z" fill="none" stroke="#F59E0B" stroke-width="6" stroke-linejoin="round" opacity="0.8"/>
+    <circle cx="40" cy="16" r="6" fill="#F59E0B"/>
+    <circle cx="100" cy="8" r="7" fill="#F59E0B"/>
+    <circle cx="160" cy="16" r="6" fill="#F59E0B"/>
+  </g>
+
+  <!-- RAP ZONE graffiti outline (bottom-left, faint) -->
+  <g opacity="0.4">
+    <text x="60" y="780" font-family="Impact,'Arial Black',sans-serif" font-size="180" font-style="italic" font-weight="900" fill="none" stroke="#7C3AED" stroke-width="3">RAP</text>
+    <text x="430" y="880" font-family="Impact,'Arial Black',sans-serif" font-size="180" font-style="italic" font-weight="900" fill="none" stroke="#A855F7" stroke-width="3" opacity="0.8">ZONE</text>
+  </g>
+
+  <!-- Spray dots + notes -->
+  <g opacity="0.55">
+    <circle cx="330" cy="220" r="5" fill="#A855F7"/>
+    <circle cx="368" cy="196" r="3" fill="#22D3EE"/>
+    <circle cx="1470" cy="640" r="5" fill="#A855F7"/>
+    <circle cx="1504" cy="616" r="3" fill="#F59E0B"/>
+    <text x="620" y="300" font-family="Arial" font-size="40" fill="#A855F7">♪</text>
+    <text x="760" y="360" font-family="Arial" font-size="30" fill="#22D3EE">♫</text>
+    <text x="900" y="280" font-family="Arial" font-size="36" fill="#A855F7">♪</text>
+  </g>
+
+  <!-- Floor glow -->
+  <ellipse cx="800" cy="920" rx="600" ry="120" fill="#7C3AED" opacity="0.15"/>
+</svg>

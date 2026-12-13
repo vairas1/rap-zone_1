@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المنشورات — Rap Zone</title>
+<link href="/css/tokens.css" rel="stylesheet">
+<link href="/css/base.css" rel="stylesheet">
+<link href="/css/layout.css" rel="stylesheet">
+<link href="/css/site.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+.feed-layout {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 340px;
+  gap: 1.5rem;
+  align-items: start;
+}
+@media (max-width: 1024px) { .feed-layout { grid-template-columns: 1fr; } }
+
+/* Composer */
+.composer {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  padding: 1.2rem;
+  margin-bottom: 1.2rem;
+}
+.composer .c-row { display: flex; gap: .8rem; align-items: center; }
+.composer .c-row img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+.composer textarea {
+  width: 100%;
+  background: #211C33;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  color: #fff;
+  padding: .8rem 1rem;
+  min-height: 80px;
+  resize: vertical;
+  font-family: inherit;
+}
+.composer textarea:focus { outline: none; border-color: var(--color-primary); }
+.composer .c-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+.composer .c-actions .act {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--color-text-secondary);
+  font-size: .85rem;
+  cursor: pointer;
+}
+.composer .c-actions .act:hover { color: var(--color-primary-light); }
+.composer .post-btn {
+  margin-right: auto;
+  background: linear-gradient(135deg,#8B5CF6,#7C3AED);
+  color: #fff;
+  font-weight: 800;
+  padding: .6rem 1.6rem;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+}
+
+/* Post card */
+.post {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  padding: 1.2rem;
+  margin-bottom: 1.2rem;
+}
+.post .p-head { display: flex; align-items: center; gap: .8rem; }
+.post .p-head img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+.post .p-head .pname { font-weight: 800; }
+.post-author-link { display:flex; align-items:center; gap:.8rem; color:inherit; text-decoration:none; }
+.post-author-link:hover .pname { color:var(--color-primary-light); }
+.badge-chip { display:inline-flex; align-items:center; gap:3px; margin-right:4px; font-size:.78rem; color:#fff; }
+.post-head-actions { margin-right:auto; position:relative; }
+.post-menu-btn { background:none; border:0; color:var(--color-text-muted); cursor:pointer; font-size:1.1rem; }
+.post-menu { display:none; position:absolute; left:0; top:28px; z-index:10; min-width:150px; background:#211C33; border:1px solid var(--color-border); border-radius:12px; padding:.35rem; box-shadow:0 12px 30px rgba(0,0,0,.5); }
+.post-menu.open { display:block; }
+.post-menu button { display:block; width:100%; background:none; border:0; color:#fff; text-align:right; padding:.55rem .7rem; border-radius:8px; cursor:pointer; font-family:inherit; }
+.post-menu button:hover { background:#342650; }
+.post .p-head .ptime { font-size: .75rem; color: var(--color-text-muted); }
+.post .p-body { color: var(--color-text-secondary); line-height: 1.7; margin: 1rem 0; }
+.post .p-media { width: 100%; border-radius: 14px; margin: 1rem 0; max-height: 420px; object-fit: cover; }
+.post .p-actions {
+  display: flex;
+  gap: 1.4rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: .85rem;
+}
+.post .p-actions span { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.post .p-actions span:hover { color: var(--color-primary-light); }
+.comments-panel { display:none; position:fixed; top:8vh; left:50%; transform:translateX(-50%); width:min(620px, calc(100vw - 2rem)); max-height:84vh; overflow:auto; z-index:1000; background:#151025; border:1px solid var(--color-border); border-radius:16px; padding:1rem; box-shadow:0 24px 80px rgba(0,0,0,.7); }
+.comments-panel.open { display:block; }
+.comments-panel-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:.8rem; }
+.comments-panel-head button { background:none; border:0; color:var(--color-text-muted); cursor:pointer; font-size:1.1rem; }
+.feed-comment { display:flex; gap:.7rem; padding:.75rem 0; border-top:1px solid var(--color-border); }
+.feed-comment img { width:38px; height:38px; border-radius:50%; object-fit:cover; }
+.feed-comment-body { flex:1; }
+.feed-comment-user { color:#fff; font-weight:800; text-decoration:none; }
+.feed-comment-user:hover { color:var(--color-primary-light); }
+.feed-comment-text { color:var(--color-text-secondary); margin-top:.25rem; line-height:1.5; }
+.comment-composer { display:flex; gap:.6rem; margin-top:.8rem; }
+.comment-composer input { flex:1; background:#211C33; border:1px solid var(--color-border); color:#fff; border-radius:999px; padding:.65rem 1rem; }
+.comment-composer button { background:var(--color-primary); color:#fff; border:0; border-radius:999px; padding:.6rem 1rem; cursor:pointer; }
+
+/* Sidebar (Trending) */
+.side-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  padding: 1.2rem;
+  margin-bottom: 1.2rem;
+}
+.side-card h3 { font-size: 1.1rem; font-weight: 800; display: flex; align-items: center; gap: .5rem; margin-bottom: 1rem; }
+.trend-item { display: flex; align-items: center; gap: .8rem; padding: .5rem .2rem; cursor: pointer; border-radius: 10px; }
+.trend-item:hover { background: var(--color-surface-hover); }
+.trend-item img { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; }
+.trend-item .tn { font-weight: 700; font-size: .9rem; }
+.trend-item .ts { font-size: .75rem; color: var(--color-text-muted); }
+.trend-item .trank { margin-right: auto; font-weight: 900; color: var(--color-text-muted); }
+.trend-item:nth-child(1) .trank { color: #F59E0B; }
+</style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner container">
+      <a href="/" class="logo"><img src="/assets/logo-graffiti.svg" alt="Rap Zone"></a>
+      <nav class="main-nav">
+        <a href="/" class="nav-link"><i class="fas fa-home"></i> الرئيسية</a>
+        <a href="/discover.html" class="nav-link"><i class="fas fa-compass"></i> اكتشف</a>
+        <a href="/artists.html" class="nav-link"><i class="fas fa-users"></i> الفنانون</a>
+        <a href="/upload.html" class="nav-link"><i class="fas fa-upload"></i> رفع محتوى</a>
+        <a href="/messages.html" class="nav-link"><i class="fas fa-comments"></i> الشات</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn"><i class="fas fa-search"></i></button>
+        <button class="icon-btn"><i class="fas fa-bell"></i></button>
+        <img src="/assets/avatar.svg" style="width:38px;height:38px;border-radius:50%;object-fit:cover" alt="">
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="container feed-layout">
+
+      <!-- Main feed column -->
+      <section id="postsContainer">
+        <!-- Composer -->
+        <div class="composer">
+          <div class="c-row">
+            <img src="/assets/avatar.svg" alt="">
+            <textarea placeholder="شارك مجتمع Rap Zone بشيء جديد..." id="composerText"></textarea>
+          </div>
+          <div class="c-actions">
+            <span class="act"><i class="fas fa-image"></i> صورة</span>
+            <span class="act"><i class="fas fa-video"></i> فيديو</span>
+            <span class="act"><i class="fas fa-music"></i> تراك</span>
+            <button class="post-btn" id="postBtn">نشر</button>
+          </div>
+        </div>
+        <div class="comments-panel" id="commentsPanel">
+          <div class="comments-panel-head">
+            <strong>التعليقات</strong>
+            <button id="closeComments" title="إغلاق">×</button>
+          </div>
+          <div id="feedCommentsList"></div>
+          <div class="comment-composer">
+            <input id="feedCommentInput" type="text" placeholder="اكتب تعليقك هنا...">
+            <button id="feedCommentSend">إرسال</button>
+          </div>
+        </div>
+
+        <!-- Posts -->
+        <div class="post">
+          <div class="p-head">
+            <img src="/assets/artist-mcjoker.svg" alt="">
+            <div>
+              <div class="pname">MC Joker <i class="fas fa-check" style="color:#38BDF8;font-size:.7rem"></i></div>
+              <div class="ptime">منذ ساعتين</div>
+            </div>
+          </div>
+          <p class="p-body">الإعلان عن تراك جديد 🎤 "كلام من القلب" بكرة على Rap Zone.. استعدوا!</p>
+          <img class="p-media" src="/assets/cover-hiphop.svg" alt="">
+          <div class="p-actions">
+            <span><i class="far fa-heart"></i> 1.2K</span>
+            <span><i class="far fa-comment"></i> 245</span>
+            <span><i class="far fa-share-square"></i> مشاركة</span>
+          </div>
+        </div>
+
+        <div class="post">
+          <div class="p-head">
+            <img src="/assets/avatar.svg" alt="">
+            <div>
+              <div class="pname">Rap King</div>
+              <div class="ptime">منذ 5 ساعات</div>
+            </div>
+          </div>
+          <p class="p-body">شكراً لكل اللي استمعوا لـ "حلم الكبير".. 245K مشاهدة خلال يومين! 🔥</p>
+          <div class="p-actions">
+            <span><i class="far fa-heart"></i> 890</span>
+            <span><i class="far fa-comment"></i> 132</span>
+            <span><i class="far fa-share-square"></i> مشاركة</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sidebar -->
+      <aside>
+        <div class="side-card">
+          <h3><i class="fas fa-fire" style="color:#F59E0B"></i> الرائج الآن</h3>
+          <div class="trend-item">
+            <img src="/assets/cover-rapnight.svg" alt="">
+            <div><div class="tn">مستقيل الراب</div><div class="ts">أحمد ديب</div></div>
+            <span class="trank">1</span>
+          </div>
+          <div class="trend-item">
+            <img src="/assets/cover-hiphop.svg" alt="">
+            <div><div class="tn">كلام من القلب</div><div class="ts">MC Joker</div></div>
+            <span class="trank">2</span>
+          </div>
+          <div class="trend-item">
+            <img src="/assets/cover-dreambig.svg" alt="">
+            <div><div class="tn">حلم كبير</div><div class="ts">Rap King</div></div>
+            <span class="trank">3</span>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <script type="module">
+    const postBtn = document.getElementById('postBtn');
+    const composer = document.getElementById('composerText');
+    const postsContainer = document.getElementById('postsContainer');
+    const commentsPanel = document.getElementById('commentsPanel');
+    const feedCommentsList = document.getElementById('feedCommentsList');
+    const feedCommentInput = document.getElementById('feedCommentInput');
+    let activeCommentPostId = null;
+    let currentUserId = null;
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+      }[char]));
+    }
+
+    function renderPosts(items) {
+      const composerCard = postsContainer.querySelector('.composer');
+      const commentsPanel = postsContainer.querySelector('#commentsPanel');
+      const postsHtml = items.map((post) => `
+        <article class="post">
+          <div class="p-head">
+            <a class="post-author-link" href="${post.user?.isArtist && post.user?.artistSlug
+              ? `/artist.html?slug=${encodeURIComponent(post.user.artistSlug)}`
+              : `/profile.html?handle=${encodeURIComponent(post.user?.handle || '')}`}">
+              <img src="${post.user?.avatarUrl || '/assets/avatar.svg'}" alt="">
+              <div>
+              <div class="pname">${escapeHtml(post.user?.displayName || post.user?.handle || 'مستخدم')}
+                ${(post.user?.badges || []).map(b => `<span class="badge-chip" title="${escapeHtml(b.name)}" style="color:${b.color}">${b.icon}</span>`).join('')}
+              </div>
+              <div class="ptime">${new Date(post.createdAt).toLocaleString('ar-EG')}</div>
+              </div>
+            </a>
+            ${currentUserId === post.user?.id ? `
+              <div class="post-head-actions">
+                <button class="post-menu-btn" data-menu="${post.id}" title="خيارات المنشور">⋮</button>
+                <div class="post-menu" id="post-menu-${post.id}">
+                  <button data-post-action="private" data-id="${post.id}">جعله خاصًا</button>
+                  <button data-post-action="public" data-id="${post.id}">جعله عامًا</button>
+                  <button data-post-action="hide" data-id="${post.id}">إخفاء المنشور</button>
+                  <button data-post-action="delete" data-id="${post.id}" style="color:#F87171">حذف المنشور</button>
+                </div>
+              </div>` : ''}
+          </div>
+          ${post.body ? `<p class="p-body">${escapeHtml(post.body)}</p>` : ''}
+          ${(post.media || []).map((media) => media.kind === 'image'
+            ? `<img class="p-media" src="${media.url}" alt="${escapeHtml(media.originalName)}">`
+            : '').join('')}
+          <div class="p-actions">
+            <span class="post-like" data-id="${post.id}"><i class="far fa-heart"></i> ${post.likeCount || 0}</span>
+            <span class="post-comment" data-id="${post.id}"><i class="far fa-comment"></i> ${post.commentCount || 0}</span>
+            ${post.visibility === 'private' ? '<span style="color:#FBBF24"><i class="fas fa-lock"></i> خاص</span>' : ''}
+          </div>
+        </article>
+      `).join('');
+      postsContainer.innerHTML = '';
+      postsContainer.appendChild(composerCard);
+      if (commentsPanel) postsContainer.appendChild(commentsPanel);
+      postsContainer.insertAdjacentHTML('beforeend', postsHtml || `
+        <div class="post" style="text-align:center;color:var(--color-text-muted)">لا توجد منشورات بعد.</div>
+      `);
+    }
+
+    async function loadPosts() {
+      try {
+        const me = await getCurrentUser();
+        currentUserId = me?.id || null;
+        const response = await fetch('/api/posts?limit=50', {
+          credentials: 'include',
+          headers: { 'Cache-Control': 'no-cache' }
+        });
+        const result = await response.json();
+        if (response.ok && result.success && Array.isArray(result.data?.items)) {
+          renderPosts(result.data.items);
+        }
+      } catch (error) {
+        console.error('تعذر تحميل المنشورات:', error);
+      }
+    }
+
+    function feedCommentMarkup(comment) {
+        const user = comment.user || {};
+        const href = user.isArtist && user.artistSlug
+          ? `/artist.html?slug=${encodeURIComponent(user.artistSlug)}`
+          : `/profile.html?handle=${encodeURIComponent(user.handle || '')}`;
+        return `<div class="feed-comment">
+          <a href="${href}"><img src="${user.avatarUrl || '/assets/avatar.svg'}" alt=""></a>
+          <div class="feed-comment-body">
+            <a class="feed-comment-user" href="${href}">${escapeHtml(user.displayName || user.handle || 'مستخدم')}
+              ${(user.badges || []).map(b => `<span class="badge-chip" title="${escapeHtml(b.name)}" style="color:${b.color}">${b.icon}</span>`).join('')}
+            </a>
+            <div class="feed-comment-text">${escapeHtml(comment.body)}</div>
+          </div>
+        </div>`;
+    }
+
+    function renderFeedComments(items) {
+      feedCommentsList.innerHTML = items.length ? items.map(feedCommentMarkup).join('') : '<p style="color:var(--color-text-muted);text-align:center">لا توجد تعليقات بعد.</p>';
+    }
+
+    async function openComments(postId) {
+      const currentScroll = window.scrollY;
+      activeCommentPostId = postId;
+      commentsPanel.classList.add('open');
+      feedCommentsList.innerHTML = '<p style="color:var(--color-text-muted)">جارٍ تحميل التعليقات...</p>';
+      const response = await fetch(`/api/posts/${postId}/comments?limit=50&_=${Date.now()}`, {
+        credentials:'include',
+        cache:'no-store'
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error?.message || 'تعذر تحميل التعليقات');
+      renderFeedComments(result.data.items || []);
+      window.scrollTo(0, currentScroll);
+      feedCommentInput.focus({ preventScroll: true });
+    }
+
+    document.getElementById('closeComments').addEventListener('click', () => {
+      commentsPanel.classList.remove('open');
+      activeCommentPostId = null;
+    });
+
+    document.getElementById('feedCommentSend').addEventListener('click', async () => {
+      const body = feedCommentInput.value.trim();
+      if (!body || !activeCommentPostId) return;
+      const response = await fetch(`/api/posts/${activeCommentPostId}/comments`, {
+        method:'POST', credentials:'include',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({ body })
+      });
+      const result = await response.json();
+      if (response.status === 401) {
+        alert('يجب تسجيل الدخول أولًا للتعليق.');
+        window.location.href = `/login.html?redirect=${encodeURIComponent('/feed.html')}`;
+        return;
+      }
+      if (!response.ok || !result.success) {
+        alert(result.error?.message || 'تعذر إضافة التعليق');
+        return;
+      }
+      feedCommentInput.value = '';
+      const createdComment = result.data?.comment || {
+        body,
+        createdAt: new Date().toISOString(),
+        user: { displayName: 'أنت', handle: '' }
+      };
+      if (createdComment) {
+        const empty = feedCommentsList.querySelector('p');
+        if (empty) feedCommentsList.innerHTML = '';
+        feedCommentsList.insertAdjacentHTML('afterbegin', feedCommentMarkup(createdComment));
+      }
+      const postCommentCount = document.querySelector(`.post-comment[data-id="${activeCommentPostId}"]`);
+      if (postCommentCount) {
+        const count = Number(postCommentCount.textContent.replace(/\D/g, '')) || 0;
+        postCommentCount.innerHTML = `<i class="far fa-comment"></i> ${count + 1}`;
+      }
+    });
+
+    feedCommentInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        document.getElementById('feedCommentSend').click();
+      }
+    });
+
+    postsContainer.addEventListener('click', async (event) => {
+      const menuButton = event.target.closest('.post-menu-btn');
+      if (menuButton) {
+        event.stopPropagation();
+        document.getElementById(`post-menu-${menuButton.dataset.menu}`)?.classList.toggle('open');
+        return;
+      }
+      const action = event.target.closest('[data-post-action]');
+      if (action) {
+        event.stopPropagation();
+        const id = action.dataset.id;
+        const actionName = action.dataset.postAction;
+        if ((actionName === 'delete' || actionName === 'hide') && !confirm(actionName === 'delete' ? 'هل تريد حذف المنشور؟' : 'هل تريد إخفاء المنشور؟')) return;
+        const response = actionName === 'delete'
+          ? await fetch(`/api/posts/${id}/delete`, { method:'POST', credentials:'include' })
+          : await fetch(`/api/posts/${id}`, {
+              method:'PATCH', credentials:'include',
+              headers:{'Content-Type':'application/json'},
+              body:JSON.stringify(actionName === 'hide' ? { action:'hide' } : { visibility:actionName })
+            });
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+          alert(result.error?.message || 'تعذر تحديث المنشور');
+          return;
+        }
+        if (actionName === 'delete' || actionName === 'hide') {
+          action.closest('.post')?.remove();
+        }
+        if (actionName === 'delete') {
+          window.location.reload();
+          return;
+        }
+        await loadPosts();
+        return;
+      }
+      const like = event.target.closest('.post-like');
+      const comment = event.target.closest('.post-comment');
+      const target = like || comment;
+      if (!target) return;
+      const id = target.dataset.id;
+      try {
+        if (like) {
+          const response = await fetch(`/api/posts/${id}/react`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reaction: 'like' })
+          });
+          const result = await response.json();
+          if (response.status === 401) throw new Error('يجب تسجيل الدخول أولًا للتفاعل.');
+          if (!response.ok || !result.success) throw new Error(result.error?.message || 'تعذر التفاعل');
+          target.innerHTML = `<i class="fas fa-heart" style="color:#F472B6"></i> ${result.data.likeCount}`;
+        } else {
+          await openComments(id);
+        }
+      } catch (error) {
+        alert(error.message || 'تعذر الاتصال بالخادم');
+      }
+    });
+
+    async function getCurrentUser() {
+      try {
+        const response = await fetch('/api/auth/me', {
+          credentials: 'include',
+          headers: { 'Cache-Control': 'no-cache' }
+        });
+        const result = await response.json();
+        if (result.data?.user) return result.data.user;
+      } catch (error) {
+        console.error('تعذر فحص الجلسة', error);
+      }
+      try {
+        return JSON.parse(localStorage.getItem('rz_user') || 'null');
+      } catch {
+        return null;
+      }
+    }
+
+    postBtn.addEventListener('click', async () => {
+      const text = composer.value.trim();
+      if (!text) {
+        alert('اكتب شيئًا للنشر أولًا');
+        return;
+      }
+
+      postBtn.disabled = true;
+      postBtn.textContent = 'جارٍ النشر...';
+
+      try {
+        const user = await getCurrentUser();
+        if (!user) {
+          alert('يجب تسجيل الدخول أولًا حتى تتمكن من نشر الحالات.');
+          window.location.href = '/login.html?redirect=/feed.html';
+          return;
+        }
+
+        const response = await fetch('/api/posts', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ body: text, kind: 'text' })
+        });
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.error?.message || 'تعذر نشر المنشور');
+        }
+
+        composer.value = '';
+        alert('تم نشر المنشور بنجاح');
+        await loadPosts();
+      } catch (error) {
+        alert(error.message || 'تعذر الاتصال بالخادم');
+      } finally {
+        postBtn.disabled = false;
+        postBtn.textContent = 'نشر';
+      }
+    });
+
+    loadPosts();
+  </script>
+</body>
+</html>

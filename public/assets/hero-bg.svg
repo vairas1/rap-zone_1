@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="1200" height="500">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a0714"/>
+      <stop offset="50%" stop-color="#140f24"/>
+      <stop offset="100%" stop-color="#06040a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="70%" cy="40%" r="50%">
+      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#7C3AED" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cyanGlow" cx="30%" cy="70%" r="40%">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#22D3EE" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000" flood-opacity="0.8"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="500" fill="url(#bg)"/>
+  <rect width="1200" height="500" fill="url(#glow)"/>
+  <rect width="1200" height="500" fill="url(#cyanGlow)"/>
+
+  <!-- Graffiti Wall Texture Elements -->
+  <g opacity="0.08" stroke="#fff" stroke-width="2" fill="none">
+    <path d="M-50,200 L1250,220 M-20,350 L1220,330 M100,-20 L150,550 M900,-20 L850,550"/>
+  </g>
+
+  <!-- Crown Graffiti on the Right Background -->
+  <g transform="translate(780, 40) scale(1.1)" opacity="0.15">
+    <path d="M20,160 L60,40 L110,120 L160,20 L210,120 L260,40 L300,160 Z" fill="none" stroke="#A855F7" stroke-width="8" stroke-linejoin="round"/>
+    <circle cx="60" cy="30" r="10" fill="#A855F7"/>
+    <circle cx="160" cy="10" r="12" fill="#A855F7"/>
+    <circle cx="260" cy="30" r="10" fill="#A855F7"/>
+  </g>
+
+  <!-- Rapper Silhouette Illustration -->
+  <g transform="translate(620, 20)">
+    <!-- Aura / Backlight -->
+    <ellipse cx="280" cy="240" rx="190" ry="220" fill="#7C3AED" opacity="0.3" filter="blur(30px)"/>
+    
+    <!-- Microphone & Hands Silhouette with Lighting -->
+    <path d="M230,190 Q210,170 190,180 Q175,190 185,210 L220,240 Z" fill="#2E234B" stroke="#A855F7" stroke-width="2"/>
+    <!-- Mic -->
+    <rect x="155" y="165" width="30" height="45" rx="12" fill="#22D3EE" opacity="0.8" transform="rotate(-30 170 185)"/>
+    <line x1="180" y1="195" x2="220" y2="245" stroke="#71717A" stroke-width="8" stroke-linecap="round"/>
+
+    <!-- Head with Cap & Sunglasses -->
+    <ellipse cx="280" cy="160" rx="65" ry="75" fill="#181326"/>
+    <!-- Cap Visor -->
+    <path d="M210,140 Q250,115 310,125 Q260,110 200,135 Z" fill="#3B2D59"/>
+    <!-- Sunglasses -->
+    <rect x="235" y="150" width="35" height="18" rx="4" fill="#0A0812" stroke="#22D3EE" stroke-width="2"/>
+    <rect x="275" y="150" width="35" height="18" rx="4" fill="#0A0812" stroke="#22D3EE" stroke-width="2"/>
+    <line x1="268" y1="158" x2="277" y2="158" stroke="#22D3EE" stroke-width="3"/>
+
+    <!-- Beard / Chin -->
+    <path d="M245,195 Q275,235 305,195 Z" fill="#0D0A17"/>
+
+    <!-- Hoodie / Jacket Shoulders -->
+    <path d="M140,480 C150,330 200,240 280,240 C360,240 410,330 430,480 Z" fill="#140E24" stroke="#7C3AED" stroke-width="3"/>
+    <!-- Neon Highlights on Jacket -->
+    <path d="M200,290 Q240,380 230,480" stroke="#7C3AED" stroke-width="4" fill="none" opacity="0.6"/>
+    <path d="M360,290 Q320,380 330,480" stroke="#22D3EE" stroke-width="3" fill="none" opacity="0.6"/>
+  </g>
+</svg>

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بروفايلي — Rap Zone</title>
+<link href="/css/tokens.css" rel="stylesheet">
+<link href="/css/base.css" rel="stylesheet">
+<link href="/css/layout.css" rel="stylesheet">
+<link href="/css/site.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+.profile-hero {
+  background: var(--color-surface);
+  border-radius: 24px;
+  overflow: hidden;
+  margin-bottom: 2rem;
+  border: 1px solid var(--color-border);
+  box-shadow: 0 20px 50px rgba(0,0,0,.5);
+}
+.cover-area {
+  height: 260px;
+  background: linear-gradient(135deg, #4c1d95, #7c3aed, #1e1b4b);
+  position: relative;
+  overflow: hidden;
+}
+.cover-area img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.profile-info-row {
+  display: flex;
+  padding: 0 2.2rem 1.8rem;
+  gap: 1.5rem;
+  align-items: flex-end;
+  margin-top: -65px;
+  position: relative;
+  z-index: 5;
+  flex-wrap: wrap;
+}
+.avatar-big {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  border: 4px solid var(--color-surface);
+  background: #211C33;
+  object-fit: cover;
+  box-shadow: 0 10px 30px rgba(0,0,0,.6);
+}
+.user-meta { flex: 1; min-width: 200px; margin-bottom: 5px; }
+.user-meta h1 { font-size: 2rem; font-weight: 900; margin-bottom: 2px; }
+.badge-chip { display:inline-flex; gap:4px; margin-right:6px; font-size:.9rem; color:#fff; }
+.user-meta .handle { color: var(--color-text-secondary); font-size: 1rem; }
+.user-meta .bio { color: var(--color-text-secondary); margin-top: 8px; line-height: 1.6; font-size: 0.95rem; }
+.user-meta .location { color: var(--color-text-muted); font-size: 0.85rem; margin-top: 4px; display: flex; align-items: center; gap: 6px; }
+
+.status-box {
+  background: var(--color-surface);
+  padding: 1.5rem;
+  border-radius: 20px;
+  margin-bottom: 1.8rem;
+  border: 1px solid var(--color-border);
+}
+.status-box h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+.status-box textarea {
+  width: 100%;
+  background: #211C33;
+  border: 1px solid var(--color-border);
+  color: #fff;
+  padding: 1rem;
+  border-radius: 14px;
+  margin-bottom: 1rem;
+  resize: vertical;
+  font-family: inherit;
+  min-height: 90px;
+}
+.status-box textarea:focus { outline: none; border-color: var(--color-primary); }
+.status-box button {
+  background: linear-gradient(135deg,#8B5CF6,#7C3AED);
+  color: #fff;
+  padding: 0.7rem 1.8rem;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  font-weight: 800;
+  box-shadow: 0 6px 20px rgba(124,58,237,.4);
+  transition: 0.2s;
+}
+.status-box button:hover { transform: translateY(-2px); }
+
+.post-card {
+  background: var(--color-surface);
+  padding: 1.5rem;
+  border-radius: 20px;
+  margin-bottom: 1.2rem;
+  border: 1px solid var(--color-border);
+}
+.post-card .p-header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.post-card .p-avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; }
+.post-card .p-name { font-weight: 800; font-size: 0.95rem; }
+.post-card .p-date { font-size: 0.75rem; color: var(--color-text-muted); }
+.post-card .p-body { color: var(--color-text-secondary); line-height: 1.7; font-size: 0.95rem; }
+.post-controls { display:flex; gap:.4rem; justify-content:flex-end; margin-bottom:.5rem; }
+.post-controls button { background:#211C33; border:1px solid var(--color-border); color:var(--color-text-secondary); border-radius:8px; padding:.35rem .6rem; cursor:pointer; }
+.public-actions { display:none; gap:.5rem; margin-bottom:10px; flex-wrap:wrap; }
+.profile-links { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:1rem; }
+.profile-links a { color:#fff; text-decoration:none; background:#211C33; border:1px solid var(--color-border); padding:.5rem .8rem; border-radius:999px; font-size:.85rem; }
+.profile-links a:hover { border-color:var(--color-primary); }
+</style>
+</head>
+<body class="app">
+
+  <!-- Shared Header -->
+  <header class="app-header glass">
+    <div class="header-inner container">
+      <a href="/" class="logo"><img src="/assets/logo-graffiti.svg" alt="Rap Zone"></a>
+      <nav class="main-nav">
+        <a href="/" class="nav-link"><i class="fas fa-home"></i> الرئيسية</a>
+        <a href="/discover.html" class="nav-link"><i class="fas fa-compass"></i> اكتشف</a>
+        <a href="/artists.html" class="nav-link"><i class="fas fa-users"></i> الفنانين</a>
+        <a href="/feed.html" class="nav-link"><i class="fas fa-newspaper"></i> المنشورات</a>
+        <a href="/upload.html" class="nav-link"><i class="fas fa-upload"></i> رفع محتوى</a>
+        <a href="/messages.html" class="nav-link"><i class="fas fa-comments"></i> الشات</a>
+      </nav>
+      <div class="header-actions" id="headerAuthActions">
+        <a href="/login.html" class="nav-link" style="background:none"><i class="fas fa-sign-in-alt"></i> دخول</a>
+        <a href="/register.html" class="nav-link" style="background: linear-gradient(135deg,#8B5CF6,#7C3AED); color:#fff">إنشاء حساب</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="container" style="max-width: 960px;">
+      <!-- Hero Banner -->
+      <div class="profile-hero">
+        <div class="cover-area" id="coverImg"></div>
+        <div class="profile-info-row">
+          <img src="/assets/avatar.svg" id="pAvatar" class="avatar-big">
+          <div class="user-meta">
+            <h1><span id="pName">--</span> <span id="pBadges"></span></h1>
+            <div class="handle" id="pHandle">@--</div>
+            <div class="bio" id="pBio" style="display:none;"></div>
+            <div class="location" id="pCity" style="display:none;"><i class="fas fa-map-marker-alt"></i> <span></span></div>
+            <div class="location" id="pPhone" style="display:none;"><i class="fas fa-phone"></i> <a id="pPhoneLink" href="#"></a></div>
+            <div class="profile-links" id="socialLinks"></div>
+          </div>
+          <div class="public-actions" id="publicActions">
+            <button class="btn-primary" id="followUser"><i class="fas fa-user-plus"></i> متابعة</button>
+            <button class="btn-primary" id="messageUser"><i class="fas fa-comment"></i> مراسلة</button>
+          </div>
+          <div style="display:flex;gap:.5rem;margin-bottom:10px;flex-wrap:wrap">
+            <button class="btn-primary" onclick="location.href='/settings.html'"><i class="fas fa-edit"></i> تعديل الملف</button>
+            <button class="btn-primary" onclick="location.href='/settings.html#password-section'"><i class="fas fa-key"></i> تغيير كلمة المرور</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status / Composer -->
+      <div class="status-box">
+        <h3><i class="fas fa-pen" style="color:var(--color-primary-light);"></i> كتابة حالة أو منشور جديد</h3>
+        <textarea id="statusInput" placeholder="بماذا تفكر اليوم؟ (اكتب حالتك أو منشورك هنا...)"></textarea>
+        <button id="postStatus"><i class="fas fa-paper-plane"></i> نشر الآن</button>
+      </div>
+
+      <!-- Feed / Posts Timeline -->
+      <div id="postsList"></div>
+    </div>
+  </main>
+
+  <script type="module">
+    async function loadProfile() {
+      try {
+        const requestedHandle = new URLSearchParams(window.location.search).get('handle');
+        const res = await fetch('/api/auth/me', { 
+          method: 'GET',
+          headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' },
+          credentials: 'include' 
+        });
+        let data = await res.json();
+        let user = data.success && data.data?.user ? data.data.user : null;
+        const isPublicProfile = Boolean(requestedHandle);
+        if (requestedHandle) {
+          const publicRes = await fetch('/api/auth/public/' + encodeURIComponent(requestedHandle), {
+            headers: { 'Cache-Control': 'no-cache' }
+          });
+          const publicData = await publicRes.json();
+          user = publicRes.ok && publicData.success ? publicData.data.user : null;
+        }
+
+        if (!user) {
+          window.location.replace('/login.html');
+          return;
+        }
+
+        // Header User Info
+        const actionsDiv = document.getElementById('headerAuthActions');
+        actionsDiv.innerHTML = `
+          <a href="/profile.html" style="display:flex; align-items:center; gap:10px; text-decoration:none; color:inherit;" title="حسابي الشخصي">
+            <img src="${user.avatarUrl || '/assets/avatar.svg'}" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--color-primary);">
+            <span style="font-weight:700; font-size:.95rem; color:#fff;">${user.displayName || user.handle}</span>
+          </a>
+          <button id="logoutBtn" style="background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3); color:#EF4444; cursor:pointer; font-size:.9rem; padding:6px 12px; border-radius:999px; display:inline-flex; align-items:center; gap:6px;" title="تسجيل الخروج">
+            <i class="fas fa-sign-out-alt"></i> خروج
+          </button>
+        `;
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+          await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+          localStorage.removeItem('rz_user');
+          window.location.replace('/');
+        });
+
+        if (isPublicProfile) {
+          document.querySelector('.status-box').style.display = 'none';
+          document.querySelectorAll('.profile-info-row button').forEach((button) => { button.style.display = 'none'; });
+          document.getElementById('publicActions').style.display = 'flex';
+          document.getElementById('followUser').addEventListener('click', async () => {
+            try {
+              const response = await fetch('/api/users/' + user.id + '/follow', { method:'POST', credentials:'include' });
+              const result = await response.json();
+              if (response.status === 401) return location.replace('/login.html?redirect=' + encodeURIComponent(location.href));
+              if (!response.ok || !result.success) throw new Error(result.error?.message || 'تعذر متابعة العضو');
+              document.getElementById('followUser').textContent = result.data.following ? '✓ تمت المتابعة' : 'متابعة';
+            } catch (error) { alert(error.message); }
+          });
+          document.getElementById('messageUser').addEventListener('click', async () => {
+            try {
+              let response = await fetch('/api/chat/dm/' + user.id, { method:'POST', credentials:'include' });
+              if (response.status === 403) {
+                await fetch('/api/users/' + user.id + '/follow', { method:'POST', credentials:'include' });
+                response = await fetch('/api/chat/dm/' + user.id, { method:'POST', credentials:'include' });
+              }
+              const result = await response.json();
+              if (response.status === 401) return location.replace('/login.html?redirect=' + encodeURIComponent(location.href));
+              if (!response.ok || !result.success) throw new Error(result.error?.message || 'تابع العضو أولًا لبدء المحادثة');
+              location.href = '/messages.html?user=' + user.id;
+            } catch (error) { alert(error.message); }
+          });
+          document.title = `${user.displayName || user.handle} — Rap Zone`;
+        }
+
+        // Profile Display
+        document.getElementById('pName').textContent = user.displayName || user.handle;
+        document.getElementById('pBadges').innerHTML = (user.badges || [])
+          .map(b => `<span class="badge-chip" title="${b.name}" style="color:${b.color}">${b.icon}</span>`).join('');
+        document.getElementById('pHandle').textContent = '@' + user.handle;
+        if (user.avatarUrl) document.getElementById('pAvatar').src = user.avatarUrl;
+        if (user.coverUrl) {
+          document.getElementById('coverImg').style.backgroundImage = `url("${user.coverUrl}")`;
+          document.getElementById('coverImg').style.backgroundSize = 'cover';
+          document.getElementById('coverImg').style.backgroundPosition = 'center';
+        }
+
+        if (user.bio) {
+          const b = document.getElementById('pBio');
+          b.textContent = user.bio;
+          b.style.display = 'block';
+        }
+
+        if (user.city) {
+          const c = document.getElementById('pCity');
+          c.querySelector('span').textContent = user.city;
+          c.style.display = 'flex';
+        }
+
+        const phone = document.getElementById('pPhone');
+        const phoneLink = document.getElementById('pPhoneLink');
+        if (user.phone) {
+          phoneLink.textContent = user.phone;
+          phoneLink.href = 'tel:' + user.phone;
+          phone.style.display = 'flex';
+        } else {
+          phone.style.display = 'none';
+          phoneLink.textContent = '';
+          phoneLink.removeAttribute('href');
+        }
+        const socials = [
+          ['socialYoutube','YouTube','fa-youtube'], ['socialFacebook','Facebook','fa-facebook'],
+          ['socialInstagram','Instagram','fa-instagram'], ['socialAnghami','Anghami','fa-music'],
+          ['socialTiktok','TikTok','fa-tiktok'], ['socialSpotify','Spotify','fa-spotify'],
+          ['socialWebsite','الموقع','fa-globe']
+        ];
+        document.getElementById('socialLinks').innerHTML = socials
+          .filter(([key]) => user[key])
+          .map(([key,label,icon]) => `<a href="${user[key]}" target="_blank" rel="noopener"><i class="fab ${icon}"></i> ${label}</a>`).join('');
+
+        localStorage.setItem('rz_user', JSON.stringify(user));
+
+        // Load Posts
+        try {
+          const postsRes = await fetch('/api/posts?userId=' + user.id);
+          const postsData = await postsRes.json();
+          if (postsData.success && postsData.data?.items?.length) {
+            document.getElementById('postsList').innerHTML = postsData.data.items.map(p => `
+              <div class="post-card" data-post-id="${p.id}">
+                ${!isPublicProfile ? `<div class="post-controls">
+                  <button data-profile-post-action="private">خاص</button>
+                  <button data-profile-post-action="public">عام</button>
+                  <button data-profile-post-action="hide">إخفاء</button>
+                  <button data-profile-post-action="delete" style="color:#F87171">حذف</button>
+                </div>` : ''}
+                <div class="p-header">
+                  <img src="${user.avatarUrl || '/assets/avatar.svg'}" class="p-avatar">
+                  <div>
+                    <div class="p-name">${user.displayName || user.handle}</div>
+                    <div class="p-date">${new Date(p.createdAt).toLocaleString('ar')}</div>
+                  </div>
+                </div>
+                <div class="p-body">${p.body}</div>
+              </div>
+            `).join('');
+          } else {
+            document.getElementById('postsList').innerHTML = `
+              <div class="post-card" style="text-align:center; color:var(--color-text-muted);">
+                <p>لا توجد حالات أو منشورات منشورة بعد.</p>
+              </div>`;
+          }
+        } catch(err) { console.error(err); }
+
+      } catch (e) {
+        console.error('Error:', e);
+      }
+    }
+
+    document.getElementById('postsList').addEventListener('click', async (event) => {
+      const button = event.target.closest('[data-profile-post-action]');
+      if (!button) return;
+      const card = button.closest('[data-post-id]');
+      const id = card?.dataset.postId;
+      const action = button.dataset.profilePostAction;
+      if (!id) return;
+      if ((action === 'delete' || action === 'hide') && !confirm(action === 'delete' ? 'هل تريد حذف المنشور؟' : 'هل تريد إخفاء المنشور؟')) return;
+      const response = action === 'delete'
+        ? await fetch('/api/posts/' + id + '/delete', { method:'POST', credentials:'include' })
+        : await fetch('/api/posts/' + id, {
+            method:'PATCH', credentials:'include',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify(action === 'hide' ? {action:'hide'} : {visibility:action})
+          });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        alert(result.error?.message || 'تعذر تحديث المنشور');
+        return;
+      }
+      card.remove();
+    });
+
+    document.getElementById('postStatus').addEventListener('click', async () => {
+      const input = document.getElementById('statusInput');
+      const body = input.value.trim();
+      if (!body) return;
+      
+      const btn = document.getElementById('postStatus');
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/posts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ body, kind: 'text' })
+        });
+        const data = await res.json();
+        if (data.success) {
+          input.value = '';
+          loadProfile();
+        } else {
+          alert(data.error?.message || 'حدث خطأ أثناء النشر');
+        }
+      } catch (e) { alert('خطأ في الاتصال بالخادم'); }
+      btn.disabled = false;
+    });
+
+    loadProfile();
+  </script>
+</body>
+</html>

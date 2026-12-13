@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 80" width="280" height="80">
+  <defs>
+    <!-- Glow Filter -->
+    <filter id="neon" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Crown on Top of 'R' -->
+  <g transform="translate(18, 6) scale(0.65)" stroke="#F59E0B" stroke-width="4" stroke-linejoin="round" fill="none">
+    <path d="M5,45 L15,10 L30,30 L45,5 L60,30 L75,10 L85,45 Z" fill="#F59E0B" fill-opacity="0.2"/>
+    <circle cx="15" cy="8" r="3.5" fill="#F59E0B"/>
+    <circle cx="45" cy="4" r="4.5" fill="#F59E0B"/>
+    <circle cx="75" cy="8" r="3.5" fill="#F59E0B"/>
+  </g>
+
+  <!-- Graffiti Style Text RAP -->
+  <g filter="url(#neon)">
+    <!-- Shadow offset for 3D Graffiti effect -->
+    <text x="32" y="58" font-family="'Impact', 'Arial Black', sans-serif" font-size="46" font-style="italic" font-weight="900" fill="#4C1D95" letter-spacing="1">RAP</text>
+    <text x="30" y="56" font-family="'Impact', 'Arial Black', sans-serif" font-size="46" font-style="italic" font-weight="900" fill="#FFFFFF" letter-spacing="1">RAP</text>
+
+    <!-- ZONE with Purple / Violet style -->
+    <text x="124" y="58" font-family="'Impact', 'Arial Black', sans-serif" font-size="46" font-style="italic" font-weight="900" fill="#2E1065" letter-spacing="2">ZONE</text>
+    <text x="122" y="56" font-family="'Impact', 'Arial Black', sans-serif" font-size="46" font-style="italic" font-weight="900" fill="#A855F7" letter-spacing="2">ZONE</text>
+  </g>
+
+  <!-- Spray / Paint Splatters -->
+  <circle cx="120" cy="22" r="3" fill="#22D3EE" opacity="0.8"/>
+  <circle cx="250" cy="30" r="2.5" fill="#A855F7" opacity="0.8"/>
+  <circle cx="25" cy="62" r="2" fill="#F59E0B" opacity="0.7"/>
+</svg>

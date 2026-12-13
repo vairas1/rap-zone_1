@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="75%">
+      <stop offset="0%" stop-color="#2D2344"/>
+      <stop offset="60%" stop-color="#17102A"/>
+      <stop offset="100%" stop-color="#0A0616"/>
+    </radialGradient>
+    <linearGradient id="hp" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#4C1D95"/>
+    </linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <!-- Sound waves -->
+  <g stroke="#A78BFA" fill="none" opacity="0.25" stroke-width="3">
+    <circle cx="200" cy="200" r="130"/>
+    <circle cx="200" cy="200" r="160"/>
+    <circle cx="200" cy="200" r="190"/>
+  </g>
+  <!-- Headphones -->
+  <g filter="url(#glow)">
+    <!-- Headband -->
+    <path d="M110,220 Q110,100 200,100 Q290,100 290,220" stroke="url(#hp)" stroke-width="22" fill="none" stroke-linecap="round"/>
+    <!-- Left cup -->
+    <rect x="86" y="200" width="52" height="84" rx="24" fill="url(#hp)" stroke="#C4B5FD" stroke-width="2"/>
+    <rect x="100" y="214" width="24" height="56" rx="12" fill="#17102A"/>
+    <!-- Right cup -->
+    <rect x="262" y="200" width="52" height="84" rx="24" fill="url(#hp)" stroke="#C4B5FD" stroke-width="2"/>
+    <rect x="276" y="214" width="24" height="56" rx="12" fill="#17102A"/>
+    <!-- Cushion highlight -->
+    <ellipse cx="112" cy="242" rx="8" ry="30" fill="#DDD6FE" opacity="0.25"/>
+    <ellipse cx="288" cy="242" rx="8" ry="30" fill="#DDD6FE" opacity="0.25"/>
+  </g>
+  <!-- Neon accents -->
+  <circle cx="330" cy="80" r="5" fill="#22D3EE" opacity="0.9"/>
+  <circle cx="70" cy="330" r="4" fill="#F59E0B" opacity="0.9"/>
+</svg>

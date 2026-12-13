@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>رفع محتوى — Rap Zone</title>
+  <link href="/css/tokens.css" rel="stylesheet"><link href="/css/base.css" rel="stylesheet">
+  <link href="/css/layout.css" rel="stylesheet"><link href="/css/site.css" rel="stylesheet">
+  <style>
+    .upload-card{max-width:760px;margin:2rem auto;background:var(--color-surface);border:1px solid var(--color-border);border-radius:22px;padding:2rem}
+    .tabs{display:flex;gap:.6rem;margin-bottom:1.5rem}.tabs button{border:1px solid var(--color-border);background:#211C33;color:#fff;padding:.7rem 1.2rem;border-radius:999px;cursor:pointer}.tabs .active{background:var(--color-primary)}
+    .upload-form{display:none}.upload-form.active{display:block}.field{margin-bottom:1rem}.field label{display:block;margin-bottom:.4rem;color:var(--color-text-secondary);font-weight:700}.field input,.field textarea,.field select{width:100%;padding:.8rem;background:#211C33;border:1px solid var(--color-border);border-radius:12px;color:#fff;font:inherit}.save{background:linear-gradient(135deg,#8B5CF6,#7C3AED);border:0;border-radius:999px;color:#fff;padding:.8rem 1.7rem;font-weight:800;cursor:pointer}
+  </style>
+</head>
+<body>
+  <main class="app-main"><div class="container"><div class="upload-card">
+    <h1 style="margin-bottom:.5rem">رفع محتوى جديد</h1>
+    <p style="color:var(--color-text-secondary);margin-bottom:1.5rem">ارفع تراكًا أو فيديو ليظهر في المنصة.</p>
+    <div class="tabs"><button class="active" data-tab="track">تراك صوتي</button><button data-tab="video">فيديو</button></div>
+    <form id="trackForm" class="upload-form active">
+      <div class="field"><label>عنوان التراك</label><input id="trackTitle" required></div>
+      <div class="field"><label>النوع</label><input id="trackGenre" value="Rap"></div>
+      <div class="field"><label>الوصف</label><textarea id="trackDescription" rows="3"></textarea></div>
+      <div class="field"><label>الملف الصوتي</label><input id="audioFile" type="file" accept="audio/*" required></div>
+      <div class="field"><label>الغلاف (اختياري)</label><input id="trackCover" type="file" accept="image/*"></div>
+      <button class="save">رفع ونشر التراك</button>
+    </form>
+    <form id="videoForm" class="upload-form">
+      <div class="field"><label>عنوان الفيديو</label><input id="videoTitle" required></div>
+      <div class="field"><label>نوع الفيديو</label><select id="videoKind"><option value="music_video">فيديو كليب</option><option value="promo">برومو</option><option value="live">لايف</option><option value="lyric">Lyrics</option></select></div>
+      <div class="field"><label>رابط YouTube (اختياري إذا رفعت ملفًا)</label><input id="youtubeUrl" type="url"></div>
+      <div class="field"><label>ملف الفيديو (اختياري)</label><input id="videoFile" type="file" accept="video/*"></div>
+      <div class="field"><label>صورة مصغرة (اختياري)</label><input id="videoThumb" type="file" accept="image/*"></div>
+      <div class="field"><label>الوصف</label><textarea id="videoDescription" rows="3"></textarea></div>
+      <button class="save">رفع ونشر الفيديو</button>
+    </form>
+    <p id="message" style="margin-top:1rem"></p>
+  </div></div></main>
+  <script type="module">
+    const message=document.getElementById('message');
+    async function jsonFetch(url, options={}) {
+      const response=await fetch(url,{credentials:'include',...options});
+      const result=await response.json();
+      if(!response.ok||!result.success) throw new Error(result.error?.message||'تعذر تنفيذ العملية');
+      return result.data;
+    }
+    async function upload(field,file){const form=new FormData();form.append(field,file);const data=await jsonFetch('/api/uploads/media',{method:'POST',body:form});return data.items[0].id;}
+    document.querySelectorAll('[data-tab]').forEach(tab=>tab.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===tab));document.querySelectorAll('.upload-form').forEach(x=>x.classList.toggle('active',x.id===tab.dataset.tab+'Form'));});
+    async function init(){const data=await jsonFetch('/api/auth/me');if(!data.user){location.replace('/login.html?redirect=/upload.html');}}
+    init().catch(()=>location.replace('/login.html?redirect=/upload.html'));
+    document.getElementById('trackForm').onsubmit=async(e)=>{e.preventDefault();try{const audio=await upload('audio',audioFile.files[0]);const cover=trackCover.files[0]?await upload('cover',trackCover.files[0]):null;const data=await jsonFetch('/api/tracks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:trackTitle.value,genre:trackGenre.value,description:trackDescription.value,audioMediaId:audio,coverMediaId:cover})});message.textContent='تم نشر التراك بنجاح';e.target.reset();}catch(err){message.textContent=err.message;}};
+    document.getElementById('videoForm').onsubmit=async(e)=>{e.preventDefault();try{const video=videoFile.files[0]?await upload('video',videoFile.files[0]):null;const thumb=videoThumb.files[0]?await upload('thumb',videoThumb.files[0]):null;await jsonFetch('/api/videos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:videoTitle.value,kind:videoKind.value,externalUrl:youtubeUrl.value,videoMediaId:video,thumbMediaId:thumb,description:videoDescription.value})});message.textContent='تم نشر الفيديو بنجاح';e.target.reset();}catch(err){message.textContent=err.message;}};
+  </script>
+</body>
+</html>

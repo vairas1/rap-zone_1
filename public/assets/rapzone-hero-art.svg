@@ -1,0 +1,237 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400">
+  <defs>
+    <!-- Background gradient -->
+    <radialGradient id="bgGrad" cx="50%" cy="40%" r="80%">
+      <stop offset="0%" stop-color="#2E1A47"/>
+      <stop offset="55%" stop-color="#1A0E2B"/>
+      <stop offset="100%" stop-color="#0A0512"/>
+    </radialGradient>
+
+    <!-- Purple glow behind artist -->
+    <radialGradient id="purpleGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#A855F7" stop-opacity="0.55"/>
+      <stop offset="45%" stop-color="#7C3AED" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#7C3AED" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Cyan accent glow -->
+    <radialGradient id="cyanGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#22D3EE" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Crown gradient -->
+    <linearGradient id="crownGold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+
+    <!-- Mic gradient -->
+    <linearGradient id="micGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E5E7EB"/>
+      <stop offset="40%" stop-color="#9CA3AF"/>
+      <stop offset="100%" stop-color="#4B5563"/>
+    </linearGradient>
+
+    <!-- Text gradient -->
+    <linearGradient id="textGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+
+    <!-- Soft shadow filter -->
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur"/>
+      <feOffset in="blur" dx="0" dy="4" result="offset"/>
+      <feMerge>
+        <feMergeNode in="offset"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Neon text glow -->
+    <filter id="neonGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- ================= BACKGROUND ================= -->
+  <rect width="1200" height="400" fill="url(#bgGrad)"/>
+
+  <!-- City skyline silhouette at the bottom -->
+  <g opacity="0.35">
+    <path d="M0,400 L0,340 L60,340 L60,310 L120,310 L120,340 L180,340 L180,290 L240,290 L240,340 
+             L310,340 L310,270 L360,270 L360,340 L430,340 L430,300 L500,300 L500,340 
+             L570,340 L570,260 L620,260 L620,340 L690,340 L690,310 L760,310 L760,340
+             L830,340 L830,280 L880,280 L880,340 L950,340 L950,320 L1020,320 L1020,340
+             L1100,340 L1100,290 L1150,290 L1150,340 L1200,340 L1200,400 Z" 
+          fill="#0A0512"/>
+    <!-- Window lights on buildings -->
+    <g fill="#A855F7" opacity="0.5">
+      <rect x="190" y="300" width="4" height="6" rx="1"/>
+      <rect x="200" y="300" width="4" height="6" rx="1"/>
+      <rect x="210" y="300" width="4" height="6" rx="1"/>
+      <rect x="330" y="285" width="4" height="6" rx="1"/>
+      <rect x="340" y="285" width="4" height="6" rx="1"/>
+      <rect x="580" y="275" width="4" height="6" rx="1"/>
+      <rect x="590" y="275" width="4" height="6" rx="1"/>
+      <rect x="840" y="295" width="4" height="6" rx="1"/>
+      <rect x="1110" y="305" width="4" height="6" rx="1"/>
+    </g>
+  </g>
+
+  <!-- Purple glow behind the rapper -->
+  <ellipse cx="820" cy="200" rx="280" ry="220" fill="url(#purpleGlow)"/>
+  <ellipse cx="300" cy="320" rx="180" ry="120" fill="url(#cyanGlow)"/>
+
+  <!-- Smoke / haze effect -->
+  <g opacity="0.12">
+    <ellipse cx="700" cy="320" rx="200" ry="60" fill="#A855F7"/>
+    <ellipse cx="950" cy="280" rx="150" ry="50" fill="#A855F7"/>
+  </g>
+
+  <!-- ================= RAPPER SILHOUETTE ================= -->
+  <g id="rapper" transform="translate(680, 40)" filter="url(#softShadow)">
+    <!-- Hoodie / Jacket -->
+    <path d="M40,320 Q60,240 140,200 Q200,180 260,200 Q340,240 360,320 L360,360 L40,360 Z" 
+          fill="#1E1129" stroke="#A855F7" stroke-width="2" stroke-opacity="0.4"/>
+
+    <!-- Hood shadow behind head -->
+    <path d="M90,180 Q80,100 150,70 Q230,45 300,70 Q370,100 360,180 
+             Q300,210 225,215 Q150,210 90,180 Z" fill="#150B20"/>
+
+    <!-- Head (profile facing left, rapping) -->
+    <g transform="translate(120, 60)">
+      <!-- Face base -->
+      <ellipse cx="70" cy="70" rx="62" ry="72" fill="#1F1233"/>
+
+      <!-- Headband / Cap -->
+      <path d="M15,55 Q10,20 70,10 Q130,20 128,55 Q95,45 70,48 Q40,45 15,55 Z" fill="#0F0A1E"/>
+      <!-- Cap brim (front, angled down) -->
+      <path d="M10,55 L-15,65 L15,72 Q40,62 70,62 Q40,58 10,55 Z" fill="#0A0512" opacity="0.9"/>
+
+      <!-- Sunglasses -->
+      <g opacity="0.9">
+        <rect x="30" y="58" width="34" height="20" rx="6" fill="#0A0512" stroke="#22D3EE" stroke-width="1.5"/>
+        <rect x="72" y="58" width="34" height="20" rx="6" fill="#0A0512" stroke="#22D3EE" stroke-width="1.5"/>
+        <line x1="64" y1="66" x2="72" y2="66" stroke="#22D3EE" stroke-width="2"/>
+      </g>
+
+      <!-- Beard -->
+      <path d="M28,82 Q40,120 70,128 Q100,120 112,82 Q95,100 70,104 Q45,100 28,82 Z" 
+            fill="#0D0818" opacity="0.95"/>
+
+      <!-- Mouth (open, rapping) -->
+      <ellipse cx="70" cy="98" rx="14" ry="9" fill="#060310"/>
+      <!-- Teeth hint -->
+      <path d="M58,93 L82,93" stroke="#3B2D59" stroke-width="2"/>
+    </g>
+
+    <!-- Hand holding microphone -->
+    <g transform="translate(20, 170)">
+      <!-- Arm / Sleeve -->
+      <path d="M10,120 L60,60 L90,80 L50,140 Z" fill="#150B20"/>
+
+      <!-- Fist -->
+      <g transform="rotate(-20 60 60)">
+        <ellipse cx="60" cy="55" rx="26" ry="30" fill="#1A0E2B" stroke="#A855F7" stroke-width="1.5" stroke-opacity="0.5"/>
+      </g>
+
+      <!-- Microphone -->
+      <g transform="rotate(-25 85 45)">
+        <!-- Mic head (ball) -->
+        <circle cx="85" cy="25" r="22" fill="url(#micGrad)" stroke="#1F2937" stroke-width="1.5"/>
+        <!-- Mic head grille lines -->
+        <g stroke="#374151" stroke-width="1.5" opacity="0.8">
+          <line x1="68" y1="18" x2="102" y2="18"/>
+          <line x1="66" y1="25" x2="104" y2="25"/>
+          <line x1="68" y1="32" x2="102" y2="32"/>
+        </g>
+        <!-- Mic body -->
+        <rect x="74" y="44" width="22" height="55" rx="10" fill="#374151" stroke="#1F2937" stroke-width="1.5"/>
+        <!-- Mic ring -->
+        <rect x="74" y="48" width="22" height="6" rx="3" fill="#A855F7"/>
+      </g>
+    </g>
+
+    <!-- Shoulder / Arm outline highlight -->
+    <path d="M140,200 Q160,180 200,172" stroke="#A855F7" stroke-width="2.5" fill="none" opacity="0.7"/>
+  </g>
+
+  <!-- Music notes floating -->
+  <g opacity="0.6">
+    <text x="620" y="100" font-family="Arial" font-size="36" fill="#A855F7">♪</text>
+    <text x="680" y="150" font-family="Arial" font-size="28" fill="#22D3EE">♫</text>
+    <text x="560" y="200" font-family="Arial" font-size="32" fill="#A855F7">♪</text>
+    <text x="640" y="250" font-family="Arial" font-size="24" fill="#F59E0B">♫</text>
+    <text x="950" y="80" font-family="Arial" font-size="30" fill="#22D3EE">♪</text>
+    <text x="1000" y="160" font-family="Arial" font-size="36" fill="#A855F7">♫</text>
+  </g>
+
+  <!-- ================= RAP ZONE GRAFFITI LOGO (left side) ================= -->
+  <g id="logo" transform="translate(70, 90)">
+    <!-- Crown above the R -->
+    <g transform="translate(10, -40)" filter="url(#softShadow)">
+      <path d="M0,35 L15,5 L30,22 L45,-5 L60,22 L75,5 L90,35 Z" 
+            fill="url(#crownGold)" stroke="#FDE68A" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="15" cy="3" r="4" fill="#FDE68A"/>
+      <circle cx="45" cy="-7" r="5" fill="#FDE68A"/>
+      <circle cx="75" cy="3" r="4" fill="#FDE68A"/>
+      <!-- Crown jewels -->
+      <circle cx="45" cy="18" r="4" fill="#EF4444"/>
+      <circle cx="30" cy="24" r="3" fill="#22D3EE"/>
+      <circle cx="60" cy="24" r="3" fill="#22D3EE"/>
+    </g>
+
+    <!-- "RAP" - thick graffiti style with 3D offset -->
+    <g filter="url(#neonGlow)">
+      <!-- Shadow layer -->
+      <text x="24" y="124" font-family="'Impact','Arial Black',sans-serif" font-size="110" 
+            font-style="italic" font-weight="900" fill="#0A0512" letter-spacing="4">RAP</text>
+      <!-- Main white text with purple edge -->
+      <text x="20" y="120" font-family="'Impact','Arial Black',sans-serif" font-size="110" 
+            font-style="italic" font-weight="900" fill="#FFFFFF" letter-spacing="4" 
+            stroke="#A855F7" stroke-width="3" paint-order="stroke">RAP</text>
+    </g>
+
+    <!-- "ZONE" - purple/cyan gradient -->
+    <g filter="url(#neonGlow)">
+      <text x="154" y="124" font-family="'Impact','Arial Black',sans-serif" font-size="110" 
+            font-style="italic" font-weight="900" fill="url(#textGrad)" letter-spacing="4" opacity="0.95">ZONE</text>
+      <text x="152" y="122" font-family="'Impact','Arial Black',sans-serif" font-size="110" 
+            font-style="italic" font-weight="900" fill="#A855F7" letter-spacing="4" opacity="0.9">ZONE</text>
+    </g>
+
+    <!-- Spray splatter accents around the logo -->
+    <g opacity="0.7">
+      <circle cx="380" cy="100" r="4" fill="#A855F7"/>
+      <circle cx="400" cy="80" r="3" fill="#22D3EE"/>
+      <circle cx="20" cy="140" r="3.5" fill="#F59E0B"/>
+      <circle cx="420" cy="130" r="2.5" fill="#A855F7"/>
+    </g>
+
+    <!-- Tag line under the logo -->
+    <rect x="30" y="160" width="380" height="4" rx="2" fill="url(#textGrad)" opacity="0.6"/>
+    <text x="220" y="200" font-family="'Cairo','Segoe UI',sans-serif" font-size="22" 
+          fill="#E9D5FF" text-anchor="middle" font-weight="700">منصة تجمع عالم الراب</text>
+    <text x="220" y="230" font-family="'Cairo','Segoe UI',sans-serif" font-size="16" 
+          fill="#A78BFA" text-anchor="middle" opacity="0.8">انتشر، شارك، واستمع</text>
+  </g>
+
+  <!-- Bottom tagline ribbon -->
+  <g transform="translate(330, 330)">
+    <rect x="0" y="0" width="540" height="44" rx="22" fill="#7C3AED" opacity="0.85"/>
+    <text x="270" y="29" font-family="'Cairo','Segoe UI',sans-serif" font-size="18" 
+          fill="#FFFFFF" text-anchor="middle" font-weight="700">
+      أفضل التراكات والفيديوهات الجديدة على منصة Rap Zone
+    </text>
+  </g>
+
+  <!-- Corner vignette -->
+  <rect width="1200" height="400" fill="url(#bgGrad)" opacity="0"/>
+</svg>

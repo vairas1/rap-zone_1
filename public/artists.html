@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفنانين — Rap Zone</title>
+<link href="/css/tokens.css" rel="stylesheet">
+<link href="/css/base.css" rel="stylesheet">
+<link href="/css/layout.css" rel="stylesheet">
+<link href="/css/site.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+.page-title { display: flex; align-items: center; gap: .8rem; margin-bottom: 1.5rem; }
+.page-title i { color: #A78BFA; font-size: 1.4rem; }
+.page-title h1 { font-size: 1.7rem; font-weight: 900; }
+
+.artist-tile {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: .2s;
+  border: 1px solid var(--color-border);
+  aspect-ratio: 1.4;
+}
+.artist-tile:hover { transform: translateY(-4px); border-color: var(--color-border-hover); }
+.artist-tile img { width: 100%; height: 100%; object-fit: cover; }
+.artist-tile .at-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(10,5,18,.92) 0%, transparent 55%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1rem;
+}
+.artist-tile .at-name { font-size: 1.3rem; font-weight: 900; }
+.artist-tile .at-meta { color: var(--color-text-secondary); font-size: .8rem; margin-top: 4px; display: flex; gap: .8rem; }
+.artist-tile .at-badge {
+  position: absolute;
+  top: 12px; right: 12px;
+  background: rgba(124,58,237,.85);
+  color: #fff;
+  font-size: .7rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.artist-search { display:flex; gap:.6rem; margin-bottom:1.5rem; }
+.artist-search input { flex:1; background:#211C33; border:1px solid var(--color-border); border-radius:999px; color:#fff; padding:.8rem 1.1rem; font:inherit; }
+.artist-search button { border:0; border-radius:999px; background:var(--color-primary); color:#fff; padding:0 1.3rem; cursor:pointer; }
+</style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner container">
+      <a href="/" class="logo"><img src="/assets/logo-graffiti.svg" alt="Rap Zone"></a>
+      <nav class="main-nav">
+        <a href="/" class="nav-link"><i class="fas fa-home"></i> الرئيسية</a>
+        <a href="/discover.html" class="nav-link"><i class="fas fa-compass"></i> اكتشف</a>
+        <a href="/artists.html" class="nav-link active"><i class="fas fa-users"></i> الفنانون</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn"><i class="fas fa-search"></i></button>
+        <button class="icon-btn"><i class="fas fa-bell"></i></button>
+        <img src="/assets/avatar.svg" style="width:38px;height:38px;border-radius:50%;object-fit:cover" alt="">
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="container">
+      <div class="page-title"><i class="fas fa-microphone"></i><h1>الفنانين</h1></div>
+      <form class="artist-search" id="artistSearch"><input id="artistQuery" type="search" placeholder="ابحث عن فنان بالاسم أو اسم المستخدم..."><button><i class="fas fa-search"></i> بحث</button></form>
+
+      <div class="grid grid-3" id="artistsGrid">
+        <a href="/artist.html" class="artist-tile">
+          <img src="/assets/artist-mcjoker.svg" alt="">
+          <span class="at-badge">مميز</span>
+          <div class="at-overlay">
+            <div class="at-name">MC Joker <i class="fas fa-check" style="color:#38BDF8;font-size:.8rem"></i></div>
+            <div class="at-meta"><span>12.5K متابع</span><span>48 أغنية</span></div>
+          </div>
+        </a>
+        <a href="/artist.html" class="artist-tile">
+          <img src="/assets/cover-rapnight.svg" alt="">
+          <div class="at-overlay">
+            <div class="at-name">Rap King</div>
+            <div class="at-meta"><span>9.2K متابع</span><span>75 فيديو</span></div>
+          </div>
+        </a>
+        <a href="/artist.html" class="artist-tile">
+          <img src="/assets/cover-hiphop.svg" alt="">
+          <div class="at-overlay">
+            <div class="at-name">أحمد ديب</div>
+            <div class="at-meta"><span>5.1K متابع</span><span>24 أغنية</span></div>
+          </div>
+        </a>
+        <a href="/artist.html" class="artist-tile">
+          <img src="/assets/cover-dreambig.svg" alt="">
+          <div class="at-overlay">
+            <div class="at-name">Trap Nights</div>
+            <div class="at-meta"><span>3.4K متابع</span><span>12 أغنية</span></div>
+          </div>
+        </a>
+        <a href="/artist.html" class="artist-tile">
+          <img src="/assets/cover-headphones.svg" alt="">
+          <div class="at-overlay">
+            <div class="at-name">Beat Maker Z</div>
+            <div class="at-meta"><span>2.8K متابع</span><span>18 فيديو</span></div>
+          </div>
+        </a>
+        <a href="/artist.html" class="artist-tile">
+          <img src="/assets/cover-rapnight.svg" alt="">
+          <div class="at-overlay">
+            <div class="at-name">MC Joker — Live</div>
+            <div class="at-meta"><span>1.9K متابع</span><span>6 أغاني</span></div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </main>
+  <script type="module">
+    const form=document.getElementById('artistSearch'), query=document.getElementById('artistQuery'), grid=document.getElementById('artistsGrid');
+    form.addEventListener('submit',async(e)=>{
+      e.preventDefault(); const q=query.value.trim();
+      if(q.length<2){ grid.querySelectorAll('.artist-tile').forEach(x=>x.style.display=''); return; }
+      try{
+        const response=await fetch('/api/artists?q='+encodeURIComponent(q));
+        const result=await response.json();
+        if(!response.ok||!result.success) throw new Error('تعذر البحث');
+        const items=result.data.items||[];
+        grid.innerHTML=items.length?items.map(a=>`<a href="/artist.html?slug=${encodeURIComponent(a.slug)}" class="artist-tile"><img src="${a.avatarUrl||a.coverUrl||'/assets/avatar.svg'}" alt=""><div class="at-overlay"><div class="at-name">${a.stageName||a.handle}</div><div class="at-meta"><span>@${a.handle||''}</span><span>${a.trackCount||0} أغنية</span></div></div></a>`).join(''):'<p style="color:var(--color-text-muted)">لا توجد نتائج لفنانين.</p>';
+      }catch(error){alert(error.message);}
+    });
+  </script>
+</body>
+</html>

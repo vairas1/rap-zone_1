@@ -1,0 +1,117 @@
+/* Rap Zone — Shared Site Styles (applied to every page) */
+
+/* ---- Body: الخلفية الموحّدة (صورة رابر + تاج + غرافيتي Rap Zone) مع تعتيم للنص ---- */
+body {
+  background-color: #07040F;
+  background-image:
+    linear-gradient(rgba(7, 4, 15, 0.78), rgba(7, 4, 15, 0.88)),
+    url('/assets/site-bg.svg');
+  background-size: auto, cover;
+  background-position: center, center top;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  color: var(--color-text);
+  font-family: var(--font-family);
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* ---- Top header (shared across all pages) ---- */
+.app-header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: var(--header-height);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  background: rgba(18, 15, 29, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.header-inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  width: 100%;
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.logo { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+.logo img { height: 46px; }
+
+.main-nav { display: flex; align-items: center; gap: 0.5rem; }
+.nav-link {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 12px;
+  color: var(--color-text-secondary);
+  font-weight: 600; font-size: 0.95rem;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+.nav-link:hover, .nav-link.active { color: #fff; background: rgba(139,92,246,0.15); }
+
+.header-actions { display: flex; align-items: center; gap: 0.75rem; }
+.icon-btn {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.icon-btn:hover { color: #fff; border-color: var(--color-border-hover); }
+
+.app-main {
+  margin-top: calc(var(--header-height) + 1.5rem);
+  max-width: var(--container-max);
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0 1.5rem calc(var(--player-height) + 2rem);
+}
+
+.container { width: 100%; max-width: var(--container-max); margin: 0 auto; padding: 0; }
+
+/* ---- Shared cards / buttons ---- */
+.card-custom {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: transform 0.2s, border-color 0.2s;
+}
+.card-custom:hover { transform: translateY(-4px); border-color: var(--color-border-hover); }
+
+.btn-primary {
+  background: linear-gradient(135deg,#8B5CF6,#7C3AED);
+  color: #fff; font-weight: 700;
+  padding: 0.7rem 1.6rem; border-radius: 9999px;
+  text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem;
+  box-shadow: 0 8px 20px rgba(124,58,237,0.4);
+  transition: 0.2s;
+}
+.btn-primary:hover { transform: translateY(-2px); }
+
+/* ---- Grid helpers ---- */
+.grid { display: grid; gap: 1.25rem; }
+.grid-2 { grid-template-columns: repeat(2, 1fr); }
+.grid-3 { grid-template-columns: repeat(3, 1fr); }
+.grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+@media (max-width: 1024px) {
+  .main-nav { display: none; }
+  .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .header-inner { gap: 0.75rem; }
+}

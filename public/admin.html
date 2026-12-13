@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة الإدارة — Rap Zone</title>
+<link href="/css/tokens.css" rel="stylesheet">
+<link href="/css/base.css" rel="stylesheet">
+<link href="/css/layout.css" rel="stylesheet">
+<link href="/css/site.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+body { visibility:hidden; }
+.admin-title { display: flex; align-items: center; gap: .8rem; margin-bottom: 1.5rem; }
+.admin-title i { color: #A78BFA; font-size: 1.5rem; }
+.admin-title h1 { font-size: 1.7rem; font-weight: 900; }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.stat-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  padding: 1.2rem;
+  text-align: center;
+  transition: .2s;
+}
+.stat-card:hover { transform: translateY(-3px); border-color: var(--color-border-hover); }
+.stat-card .sicon {
+  width: 46px; height: 46px;
+  margin: 0 auto .8rem;
+  border-radius: 14px;
+  background: rgba(139,92,246,.18);
+  color: var(--color-primary-light);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem;
+}
+.stat-card .snum { font-size: 1.8rem; font-weight: 900; }
+.stat-card .slbl { color: var(--color-text-muted); font-size: .85rem; margin-top: 4px; }
+
+.table-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.table-card .thead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.2rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.table-card .thead h2 { font-size: 1.1rem; font-weight: 800; }
+.urow {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.2rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.urow:last-child { border-bottom: none; }
+.urow img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+.urow .uname { font-weight: 700; }
+.urow .umeta { font-size: .8rem; color: var(--color-text-muted); }
+.urow .urole {
+  margin-right: auto;
+  font-size: .75rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(139,92,246,.18);
+  color: var(--color-primary-light);
+}
+</style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner container">
+      <a href="/" class="logo"><img src="/assets/logo-graffiti.svg" alt="Rap Zone"></a>
+      <nav class="main-nav">
+        <a href="/" class="nav-link"><i class="fas fa-home"></i> الرئيسية</a>
+        <a href="/admin.html" class="nav-link active"><i class="fas fa-shield-alt"></i> الإدارة</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn"><i class="fas fa-bell"></i></button>
+        <img src="/assets/avatar.svg" style="width:38px;height:38px;border-radius:50%;object-fit:cover" alt="">
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="container">
+      <div class="admin-title"><i class="fas fa-shield-alt"></i><h1>لوحة تحكم الإدارة</h1><button id="enablePush" class="btn-primary" style="margin-right:auto;padding:.55rem 1rem;font-size:.8rem">تفعيل إشعارات الهاتف</button></div>
+
+      <div class="stats-grid">
+        <div class="stat-card"><div class="sicon"><i class="fas fa-users"></i></div><div class="snum" id="statUsers">0</div><div class="slbl">المستخدمون</div></div>
+        <div class="stat-card"><div class="sicon"><i class="fas fa-microphone"></i></div><div class="snum" id="statArtists">0</div><div class="slbl">الفنانون</div></div>
+        <div class="stat-card"><div class="sicon"><i class="fas fa-music"></i></div><div class="snum" id="statTracks">0</div><div class="slbl">التراكات</div></div>
+        <div class="stat-card"><div class="sicon"><i class="fas fa-video"></i></div><div class="snum" id="statVideos">0</div><div class="slbl">الفيديوهات</div></div>
+        <div class="stat-card"><div class="sicon"><i class="fas fa-flag"></i></div><div class="snum" id="statReports">0</div><div class="slbl">بلاغات مفتوحة</div></div>
+      </div>
+
+      <div class="table-card">
+        <div class="thead">
+          <h2>أحدث المستخدمين</h2>
+          <button class="btn-primary" style="padding:.5rem 1.2rem;font-size:.85rem">عرض الكل</button>
+        </div>
+        <div id="usersList"></div>
+      </div>
+      <div class="table-card" style="margin-top:1.5rem">
+        <div class="thead"><h2>مراجعة التراكات</h2><button id="refreshTracks" class="btn-primary" style="padding:.5rem 1rem">تحديث</button></div>
+        <div id="tracksList"></div>
+      </div>
+      <div class="table-card" style="margin-top:1.5rem;padding:1.2rem">
+        <h2 style="margin-bottom:1rem">إدارة الألقاب والشارات</h2>
+        <form id="badgeForm" style="display:flex;gap:.6rem;flex-wrap:wrap">
+          <input id="badgeName" placeholder="اسم اللقب" required>
+          <input id="badgeSlug" placeholder="الرمز بالإنجليزية" required>
+          <input id="badgeIcon" placeholder="🏆" value="🏆" style="max-width:90px">
+          <button class="btn-primary" type="submit">إضافة لقب</button>
+        </form>
+        <div id="badgesList" style="margin-top:1rem"></div>
+      </div>
+      <div class="table-card" style="margin-top:1.5rem;padding:1.2rem">
+        <h2 style="margin-bottom:1rem">إعدادات الهوية البصرية</h2>
+        <form id="siteSettingsForm">
+          <label>رابط الشعار الحالي أو الجديد</label>
+          <input id="siteLogoUrl" type="text" placeholder="/assets/logo-graffiti.svg" style="width:100%;margin:.4rem 0 1rem">
+          <label>رفع شعار جديد</label>
+          <input id="siteLogoFile" type="file" accept="image/*">
+          <label style="display:block;margin-top:1rem">رابط صورة الواجهة</label>
+          <input id="siteHeroUrl" type="text" placeholder="/assets/rapzone-hero-art.svg" style="width:100%;margin:.4rem 0 1rem">
+          <label>رفع صورة واجهة جديدة</label>
+          <input id="siteHeroFile" type="file" accept="image/*">
+          <button class="btn-primary" type="submit" style="margin-top:1rem">حفظ الهوية البصرية</button>
+        </form>
+      </div>
+    </div>
+  </main>
+</body>
+<script type="module">
+  const roleOptions = { member:'عضو', artist:'فنان', moderator:'مشرف', manager:'مدير', owner:'مالك' };
+  async function api(url, options={}) {
+    const response = await fetch(url, { credentials:'include', ...options });
+    const text = await response.text();
+    let result;
+    try { result = JSON.parse(text); }
+    catch { throw new Error(`الخادم لم يجد المسار المطلوب: ${url} (${response.status})`); }
+    if (!response.ok || !result.success) throw new Error(result.error?.message || 'تعذر تنفيذ العملية');
+    return result.data;
+  }
+  async function requireAdmin() {
+    const response = await fetch('/api/auth/me', {
+      credentials: 'include',
+      headers: { 'Cache-Control': 'no-cache' }
+    });
+    const result = await response.json();
+    const user = result.data?.user;
+    if (!user) {
+      window.location.replace('/login.html?mode=admin&redirect=/admin.html');
+      return null;
+    }
+    if (Number(user.roleLevel || 0) < 3) {
+      document.querySelector('main').innerHTML = `
+        <div class="table-card" style="max-width:600px;margin:4rem auto;padding:2rem;text-align:center">
+          <i class="fas fa-lock" style="font-size:3rem;color:#F87171"></i>
+          <h1 style="margin:1rem 0">غير مسموح بالدخول</h1>
+          <p style="color:var(--color-text-secondary)">هذه الصفحة للمشرفين والمديرين والمالك فقط.</p>
+          <a class="btn-primary" href="/" style="display:inline-block;margin-top:1rem">العودة للرئيسية</a>
+        </div>`;
+      document.body.style.visibility = 'visible';
+      return null;
+    }
+    document.body.style.visibility = 'visible';
+    setupPushNotifications();
+    return user;
+  }
+
+  function base64ToBytes(value) {
+    const padding = '='.repeat((4 - value.length % 4) % 4);
+    const raw = atob((value + padding).replace(/-/g, '+').replace(/_/g, '/'));
+    return Uint8Array.from([...raw].map((char) => char.charCodeAt(0)));
+  }
+  async function setupPushNotifications() {
+    const button = document.getElementById('enablePush');
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      button.style.display = 'none';
+      return;
+    }
+    const registration = await navigator.serviceWorker.register('/sw.js');
+    const existing = await registration.pushManager.getSubscription();
+    if (existing) button.textContent = 'إشعارات الهاتف مفعّلة';
+    button.addEventListener('click', async () => {
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') return alert('يجب السماح بالإشعارات من إعدادات المتصفح');
+      const keyResponse = await fetch('/api/push/public-key');
+      const keyData = await keyResponse.json();
+      const subscription = await registration.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:base64ToBytes(keyData.data.publicKey) });
+      const response = await fetch('/api/push/subscribe', {method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(subscription.toJSON())});
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error?.message || 'تعذر تفعيل الإشعارات');
+      button.textContent = 'إشعارات الهاتف مفعّلة';
+      alert('تم تفعيل إشعارات رفع التراكات');
+    });
+  }
+
+  async function loadAdmin() {
+    try {
+      if (!await requireAdmin()) return;
+      const stats = await api('/api/admin/stats');
+      const overview = stats.overview || stats;
+      for (const [id,key] of [['statUsers','users'],['statArtists','artists'],['statTracks','tracks'],['statVideos','videos'],['statReports','openReports']]) {
+        if (overview[key] !== undefined) document.getElementById(id).textContent = overview[key];
+      }
+      const badges = (await api('/api/admin/badges')).items || [];
+      await loadTracks();
+      const site = await api('/api/admin/site-settings');
+      document.getElementById('siteLogoUrl').value = site.logoUrl || '/assets/logo-graffiti.svg';
+      document.getElementById('siteHeroUrl').value = site.heroUrl || '/assets/rapzone-hero-art.svg';
+      const userData = await api('/api/admin/users?limit=50');
+      const users = userData.users || userData.items || [];
+      document.getElementById('usersList').innerHTML = users.map(u => `
+        <div class="urow">
+          <img src="${u.avatarUrl || '/assets/avatar.svg'}" alt="">
+          <div><div class="uname">${u.displayName || u.handle}</div><div class="umeta">@${u.handle}</div></div>
+          <select class="role-select" data-user="${u.id}">
+            ${Object.entries(roleOptions).map(([key,label]) => `<option value="${key}" ${u.roleKey===key?'selected':''}>${label}</option>`).join('')}
+          </select>
+          <select class="badge-select" data-user="${u.id}">
+            <option value="">اختر لقبًا</option>
+            ${badges.map(b => `<option value="${b.id}">${b.icon} ${b.name_ar}</option>`).join('')}
+          </select>
+          <button class="assign-badge btn-primary" data-user="${u.id}" style="padding:.4rem .7rem;font-size:.75rem">منح</button>
+          <button class="block-user" data-user="${u.id}" data-status="${u.status === 'banned' ? 'active' : 'banned'}"
+            style="padding:.4rem .7rem;font-size:.75rem;border:0;border-radius:8px;cursor:pointer;background:${u.status === 'banned' ? '#16A34A' : '#DC2626'};color:#fff">
+            ${u.status === 'banned' ? 'إلغاء الحظر' : 'حظر'}
+          </button>
+        </div>`).join('');
+      document.getElementById('badgesList').innerHTML = badges.map(b => `<span style="display:inline-block;margin:.3rem;padding:.45rem .7rem;border:1px solid ${b.color};border-radius:999px">${b.icon} ${b.name_ar} (${b.users_count})</span>`).join('');
+      document.querySelectorAll('.role-select').forEach(select => select.addEventListener('change', async () => {
+        try { await api('/api/admin/users/' + select.dataset.user + '/role', {method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:select.value})}); alert('تم تحديث الدور'); }
+        catch(e){ alert(e.message); }
+      }));
+      document.querySelectorAll('.assign-badge').forEach(button => button.addEventListener('click', async () => {
+        const select = document.querySelector(`.badge-select[data-user="${button.dataset.user}"]`);
+        if (!select.value) return alert('اختر لقبًا أولًا');
+        try {
+          await api('/api/admin/users/' + button.dataset.user + '/badges', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({badgeId:Number(select.value)})
+          });
+          alert('تم منح اللقب بنجاح');
+          select.value = '';
+        } catch(e) { alert(e.message); }
+      }));
+      document.querySelectorAll('.block-user').forEach(button => button.addEventListener('click', async () => {
+        const banned = button.dataset.status === 'banned';
+        if (!confirm(banned ? 'هل تريد حظر هذا العضو؟ سيتم تسجيل خروجه فورًا.' : 'هل تريد إلغاء حظر هذا العضو؟')) return;
+        try {
+          await api('/api/admin/users/' + button.dataset.user + '/status', {
+            method:'PATCH', headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({status: banned ? 'banned' : 'active'})
+          });
+          alert(banned ? 'تم حظر العضو' : 'تم إلغاء الحظر');
+          loadAdmin();
+        } catch(e) { alert(e.message); }
+      }));
+    } catch (e) {
+      document.body.style.visibility = 'visible';
+      alert(e.message);
+    }
+  }
+  async function loadTracks() {
+    const data = await api('/api/admin/tracks');
+    document.getElementById('tracksList').innerHTML = data.items.length ? data.items.map(t => `
+      <div class="urow">
+        <div style="flex:1"><div class="uname">${t.title}</div><div class="umeta">${t.artist.stageName || t.artist.displayName} • ${t.status} • ${t.visibility}</div></div>
+        <button class="moderate-track" data-id="${t.id}" data-action="publish" style="background:#16A34A;color:#fff;border:0;border-radius:8px;padding:.45rem .7rem;cursor:pointer">نشر</button>
+        <button class="moderate-track" data-id="${t.id}" data-action="private" style="background:#CA8A04;color:#fff;border:0;border-radius:8px;padding:.45rem .7rem;cursor:pointer">خاص</button>
+        <button class="moderate-track" data-id="${t.id}" data-action="hide" style="background:#475569;color:#fff;border:0;border-radius:8px;padding:.45rem .7rem;cursor:pointer">إخفاء</button>
+        <button class="moderate-track" data-id="${t.id}" data-action="delete" style="background:#DC2626;color:#fff;border:0;border-radius:8px;padding:.45rem .7rem;cursor:pointer">حذف</button>
+      </div>`).join('') : '<div style="padding:1rem;color:var(--color-text-muted)">لا توجد تراكات للمراجعة.</div>';
+    document.querySelectorAll('.moderate-track').forEach((button) => button.addEventListener('click', async () => {
+      if (!confirm('تأكيد تنفيذ الإجراء؟')) return;
+      try {
+        await api('/api/admin/tracks/' + button.dataset.id + '/moderate', {
+          method:'PATCH',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({action:button.dataset.action})
+        });
+        loadTracks();
+      } catch(e) { alert(e.message); }
+    }));
+  }
+  document.getElementById('refreshTracks').addEventListener('click', loadTracks);
+  document.getElementById('badgeForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    try {
+      await api('/api/admin/badges', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+        name:badgeName.value, slug:badgeSlug.value, icon:badgeIcon.value
+      })});
+      event.target.reset(); badgeIcon.value='🏆'; loadAdmin();
+    } catch(e) { alert(e.message); }
+  });
+  async function uploadBrandFile(inputId, field) {
+    const file = document.getElementById(inputId).files[0];
+    if (!file) return null;
+    const form = new FormData();
+    form.append(field, file);
+    const response = await fetch('/api/uploads/media', { method:'POST', credentials:'include', body:form });
+    const result = await response.json();
+    if (!response.ok || !result.success) throw new Error(result.error?.message || 'تعذر رفع الصورة');
+    return result.data.items[0]?.url || null;
+  }
+  document.getElementById('siteSettingsForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    try {
+      const logoUpload = await uploadBrandFile('siteLogoFile', 'image');
+      const heroUpload = await uploadBrandFile('siteHeroFile', 'image');
+      const result = {
+        logoUrl: logoUpload || document.getElementById('siteLogoUrl').value.trim(),
+        heroUrl: heroUpload || document.getElementById('siteHeroUrl').value.trim()
+      };
+      await api('/api/admin/site-settings', { method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify(result) });
+      alert('تم حفظ الهوية البصرية بنجاح');
+    } catch (e) { alert(e.message); }
+  });
+  loadAdmin();
+</script>
+</html>

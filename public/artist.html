@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الملف الشخصي — Rap Zone</title>
+<link href="/css/tokens.css" rel="stylesheet">
+<link href="/css/base.css" rel="stylesheet">
+<link href="/css/layout.css" rel="stylesheet">
+<link href="/css/site.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+.artist-card {
+  position: relative; border-radius: 24px; overflow: hidden;
+  border: 1px solid var(--color-border); background: #150E26;
+  box-shadow: 0 20px 50px rgba(0,0,0,.5);
+}
+.artist-cover { position: relative; height: 260px; background: #241638; }
+.artist-cover img { width: 100%; height: 100%; object-fit: cover; }
+.artist-cover::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(0deg, #150E26 0%, rgba(21,14,38,0) 60%);
+}
+.artist-avatar {
+  position: absolute; bottom: -64px; right: 40px;
+  width: 150px; height: 150px; border-radius: 50%;
+  border: 5px solid var(--color-surface); overflow: hidden;
+  z-index: 3; box-shadow: 0 10px 30px rgba(0,0,0,.6); background: #1F1833;
+}
+.artist-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.artist-body { padding: 90px 40px 40px; }
+.name-row {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;
+}
+.name-block { display: flex; align-items: center; gap: 12px; }
+.artist-name { font-size: 2.2rem; font-weight: 900; letter-spacing: .5px; }
+.name-block .verified { color: #38BDF8; font-size: 1.4rem; }
+.handle { color: var(--color-text-secondary); font-size: .95rem; margin-top: 4px; }
+.follow-btn {
+  background: linear-gradient(135deg,#8B5CF6,#7C3AED); color: #fff;
+  font-weight: 800; padding: .7rem 2rem; border-radius: 9999px;
+  display: inline-flex; align-items: center; gap: .6rem; cursor: pointer;
+  box-shadow: 0 8px 20px rgba(124,58,237,.45); transition: .2s; border: none;
+}
+.about { color: var(--color-text-secondary); font-size: 1rem; margin: .5rem 0 1.2rem; line-height: 1.7; }
+.socials { display: flex; gap: 12px; margin-bottom: 1.5rem; }
+.socials a {
+  width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+  font-size: 1.15rem; transition: .2s; text-decoration: none;
+}
+.socials .ig { background: rgba(225,48,108,.2); color: #F77FB1; }
+.socials .tt { background: rgba(34,211,238,.15); color: #22D3EE; }
+.socials .fb { background: rgba(59,89,152,.25); color: #8EA8D8; }
+.socials .wh { background: rgba(37,211,102,.15); color:#25D366; }
+.socials .ph { background: rgba(245,158,11,.15); color:#F59E0B; }
+.stats-row {
+  display: flex; border: 1px solid var(--color-border); border-radius: 16px;
+  overflow: hidden; background: var(--color-surface); margin-bottom: 1.5rem;
+}
+.stat { flex: 1; text-align: center; padding: 1rem; border-left: 1px solid var(--color-border); }
+.stat:last-child { border-left: none; }
+.stat .num { font-size: 1.6rem; font-weight: 900; color: #fff; }
+.stat .lbl { font-size: .8rem; color: var(--color-text-muted); margin-top: 2px; }
+.stat.rating .num { color: #F59E0B; }
+.tabs { display: flex; gap: 1.5rem; border-bottom: 1px solid var(--color-border); margin: 1.5rem 0; }
+.tab { color: var(--color-text-secondary); font-weight: 700; padding-bottom: .8rem; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.tab.active { color: #fff; border-bottom-color: var(--color-primary-light); }
+.track-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+.track-item { position: relative; border-radius: 16px; overflow: hidden; cursor: pointer; aspect-ratio: 1; }
+.track-item img { width: 100%; height: 100%; object-fit: cover; }
+.track-item .overlay {
+  position: absolute; inset: 0; background: linear-gradient(0deg, rgba(10,5,18,.85) 0%, rgba(10,5,18,0) 60%);
+  display: flex; flex-direction: column; justify-content: flex-end; padding: 12px;
+}
+.track-item .tname { font-weight: 800; font-size: .95rem; }
+.track-item .tdur { color: var(--color-text-secondary); font-size: .8rem; margin-top: 2px; }
+.add-card {
+  aspect-ratio: 1; border: 2px dashed rgba(139,92,246,.4); border-radius: 16px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: .6rem; color: var(--color-primary-light); cursor: pointer; background: rgba(139,92,246,.06);
+}
+.add-card i {
+  width: 48px; height: 48px; border-radius: 50%; background: var(--color-primary); color: #fff;
+  display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+}
+</style>
+</head>
+<body class="app">
+
+  <header class="app-header">
+    <div class="header-inner container">
+      <a href="/" class="logo"><img src="/assets/logo-graffiti.svg" alt="Rap Zone"></a>
+      <nav class="main-nav">
+        <a href="/" class="nav-link"><i class="fas fa-home"></i> الرئيسية</a>
+        <a href="/discover.html" class="nav-link"><i class="fas fa-compass"></i> اكتشف</a>
+        <a href="/artists.html" class="nav-link active"><i class="fas fa-users"></i> الفنانون</a>
+      </nav>
+      <div class="header-actions" id="headerAuthActions">
+        <a href="/login.html" class="nav-link" style="background:none"><i class="fas fa-sign-in-alt"></i> دخول</a>
+        <a href="/register.html" class="nav-link" style="background: linear-gradient(135deg,#8B5CF6,#7C3AED); color:#fff">إنشاء حساب</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="container">
+      <div class="artist-card">
+        <div class="artist-cover">
+          <img id="coverImg" src="/assets/artist-mcjoker.svg" alt="">
+        </div>
+        <div class="artist-avatar">
+          <img id="avatarImg" src="/assets/avatar.svg" alt="">
+        </div>
+        <div class="artist-body">
+          <div class="name-row">
+            <div class="name-block">
+              <div>
+                <div class="artist-name" id="artistName">جاري التحميل...</div>
+                <div class="handle" id="artistHandle">@handle</div>
+              </div>
+            </div>
+            <button class="follow-btn" id="followBtn"><i class="fas fa-user-plus"></i> متابعة</button>
+            <button class="follow-btn" id="messageBtn" style="background:#211C33;border:1px solid var(--color-primary);"><i class="fas fa-comment"></i> مراسلة</button>
+          </div>
+
+          <p class="about" id="artistAbout">لا توجد نبذة تعريفية مضافة بعد.</p>
+
+          <div class="socials" id="socialsRow">
+            <a class="ig" href="#"><i class="fab fa-instagram"></i></a>
+            <a class="tt" href="#"><i class="fab fa-tiktok"></i></a>
+            <a class="fb" href="#"><i class="fab fa-facebook-f"></i></a>
+            <a class="wh" href="#"><i class="fab fa-whatsapp"></i></a>
+            <a class="ph" href="#"><i class="fas fa-phone"></i></a>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat rating">
+              <div class="num" id="statRating">5.0 ★</div>
+              <div class="lbl">التقييم العام</div>
+            </div>
+            <div class="stat">
+              <div class="num" id="statFollowers">0</div>
+              <div class="lbl">المتابَعون</div>
+            </div>
+            <div class="stat">
+              <div class="num" id="statSongs">0</div>
+              <div class="lbl">الأغانى</div>
+            </div>
+            <div class="stat">
+              <div class="num" id="statVideos">0</div>
+              <div class="lbl">الفيديوهات</div>
+            </div>
+          </div>
+
+          <div class="tabs">
+            <div class="tab active">الأغانى</div>
+            <div class="tab">الفيديوهات</div>
+            <div class="tab">الصور</div>
+            <div class="tab">حول الفنان</div>
+          </div>
+
+          <div class="track-grid" id="trackGrid">
+            <div class="add-card" onclick="alert('سيتم فتح نافذة الرفع قريباً')">
+              <i class="fas fa-plus"></i>
+              <span>رفع تراك جديد</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    async function loadHeaderAuth() {
+      try {
+        const response = await fetch('/api/auth/me', { credentials:'include', headers:{'Cache-Control':'no-cache'} });
+        const result = await response.json();
+        const user = result.data?.user;
+        const actions = document.querySelector('.header-actions');
+        if (!actions || !user) return;
+        actions.innerHTML = `
+          <a href="/profile.html" style="display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none">
+            <img src="${user.avatarUrl || '/assets/avatar.svg'}" style="width:36px;height:36px;border-radius:50%;object-fit:cover">
+            <b>${user.displayName || user.handle}</b>
+          </a>
+          <a href="/messages.html" class="nav-link"><i class="fas fa-comments"></i> الشات</a>
+          <button id="artistLogout" class="nav-link" style="border:0;color:#F87171;cursor:pointer">خروج</button>`;
+        document.getElementById('artistLogout').onclick = async () => {
+          await fetch('/api/auth/logout', {method:'POST',credentials:'include'});
+          localStorage.removeItem('rz_user');
+          location.replace('/login.html');
+        };
+      } catch (error) { console.error('auth header', error); }
+    }
+
+    // قراءة البيانات من الرابط أو من حساب المستخدم الحالي المسجل دخوله
+    async function loadArtist() {
+      const params = new URLSearchParams(window.location.search);
+      let slug = params.get('slug') || params.get('id');
+
+      // إن لم يتم تحديد فنان بالرابط، جلب بيانات المستخدم الحالي المسجل
+      if (!slug) {
+        const local = localStorage.getItem('rz_user');
+        if (local) {
+          const user = JSON.parse(local);
+          slug = user.artistSlug || user.handle;
+        }
+      }
+
+      if (!slug) {
+        slug = 'mc-joker'; // الافتراضي إذا كان زائراً بدون حساب
+      }
+
+      try {
+        const res = await fetch(`/api/artists/${slug}`, { credentials: 'include' });
+        const data = await res.json();
+        
+        if (data.success && data.data?.artist) {
+          const a = data.data.artist;
+          document.getElementById('artistName').textContent = a.stageName || a.handle;
+          document.getElementById('artistHandle').textContent = `@${a.handle}`;
+          if (a.about) document.getElementById('artistAbout').textContent = a.about;
+          if (a.avatarUrl) document.getElementById('avatarImg').src = a.avatarUrl;
+          if (a.coverUrl) document.getElementById('coverImg').src = a.coverUrl;
+          document.getElementById('statFollowers').textContent = a.followerCount || 0;
+          document.getElementById('statRating').textContent = (a.ratingAvg || '5.0') + ' ★';
+          document.getElementById('statSongs').textContent = a.trackCount || 0;
+           document.getElementById('statVideos').textContent = a.videoCount || 0;
+           document.getElementById('followBtn').onclick = async () => {
+             try {
+               const response = await fetch(`/api/artists/${a.userId}/follow`, { method:'POST', credentials:'include' });
+               const result = await response.json();
+               if (response.status === 401) return location.replace('/login.html?redirect=' + encodeURIComponent(location.href));
+               if (!response.ok || !result.success) throw new Error(result.error?.message || 'تعذر تحديث المتابعة');
+               document.getElementById('followBtn').innerHTML = result.data.following
+                 ? '<i class="fas fa-check"></i> تمت المتابعة'
+                 : '<i class="fas fa-user-plus"></i> متابعة';
+             } catch (error) { alert(error.message); }
+           };
+           document.getElementById('messageBtn').onclick = async () => {
+             try {
+               let response = await fetch(`/api/chat/dm/${a.userId}`, { method:'POST', credentials:'include' });
+               if (response.status === 403) {
+                 await fetch(`/api/artists/${a.userId}/follow`, { method:'POST', credentials:'include' });
+                 response = await fetch(`/api/chat/dm/${a.userId}`, { method:'POST', credentials:'include' });
+               }
+               const result = await response.json();
+               if (response.status === 401) return location.replace('/login.html?redirect=' + encodeURIComponent(location.href));
+               if (!response.ok || !result.success) throw new Error(result.error?.message || 'تعذر بدء المحادثة');
+               location.href = `/messages.html?user=${a.userId}`;
+             } catch (error) { alert(error.message); }
+           };
+        } else {
+          document.getElementById('artistAbout').textContent = 'هذا الفنان غير متاح حاليًا.';
+          document.getElementById('followBtn').disabled = true;
+        }
+      } catch (e) {
+        console.error('Error loading artist:', e);
+      }
+    }
+
+    loadArtist();
+    loadHeaderAuth();
+  </script>
+</body>
+</html>

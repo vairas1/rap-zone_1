@@ -1,0 +1,31 @@
+{
+  "name": "rap-zone",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Rap Zone — منصة فناني الراب والهيب هوب: استكشاف، رفع تراكات، فيديوهات، منشورات، محادثات، ولوحة تحكم إدارة",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "setup": "node server/cli/setup.js",
+    "promote": "node server/cli/promote.js",
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "migrate": "node server/cli/migrate.js",
+    "seed": "node server/cli/seed.js",
+    "whoami": "node server/cli/whoami.js",
+    "reset-password": "node server/cli/reset-password.js",
+    "test": "node --test tests/"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "better-sqlite3": "^13.2.0",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^17.2.3",
+    "express": "^5.3.0",
+    "multer": "^2.0.4",
+    "sharp": "^0.34.5",
+    "web-push": "^4.0.0"
+  }
+}

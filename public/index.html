@@ -1,0 +1,251 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>Rap Zone — منصة فناني الراب والهيب هوب</title><link href="/css/tokens.css" rel="stylesheet"><link href="/css/base.css" rel="stylesheet"><link href="/css/layout.css" rel="stylesheet"><link href="/css/site.css" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><style>
+.header-inner { display: flex; align-items: center; gap: 1.2rem; }
+.logo img { height: 54px; }
+.hero-banner {
+  position: relative; min-height: 380px; border-radius: 24px; overflow: hidden;
+  background: #0F0A1E; border: 1px solid var(--color-border); margin-bottom: 2rem;
+}
+.hero-banner img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.hero-overlay {
+  position: absolute; inset: auto 0 0 0; height: 120px;
+  background: linear-gradient(0deg, rgba(10,5,18,0.88) 0%, rgba(10,5,18,0) 100%);
+  pointer-events: none;
+}
+.hero-banner .content {
+  position: absolute; z-index: 2; left: 0; right: 0; bottom: 26px;
+  display: flex; justify-content: center; gap: 1rem;
+}
+.btn-listen {
+  background: linear-gradient(135deg, #8B5CF6, #7C3AED); color: #fff;
+  font-size: 1.05rem; font-weight: 800; padding: .9rem 2.2rem; border-radius: 9999px;
+  box-shadow: 0 8px 24px rgba(124,58,237,.5); display: inline-flex; align-items: center; gap: .6rem; cursor: pointer; border: none;
+}
+.btn-more {
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15);
+  color: #fff; font-weight: 700; padding: .9rem 1.8rem; border-radius: 9999px; cursor: pointer;
+}
+.sec-head { display: flex; align-items: center; gap: .7rem; margin-bottom: 1rem; }
+.sec-head .icon { color: #A78BFA; }
+.sec-head h2 { font-size: 1.4rem; font-weight: 800; }
+.sec-head .link { margin-right: auto; font-size: .85rem; color: #A78BFA; cursor: pointer; }
+.track-card { position: relative; border-radius: 16px; overflow: hidden; background: var(--color-surface); border: 1px solid var(--color-border); transition: .2s; cursor: pointer; }
+.track-card:hover { transform: translateY(-4px); border-color: var(--color-border-hover); }
+.track-card img { width: 100%; height: 150px; object-fit: cover; }
+.track-card .play-fab {
+  position: absolute; left: 12px; bottom: 12px; width: 46px; height: 46px; border-radius: 50%;
+  background: linear-gradient(135deg,#8B5CF6,#7C3AED); display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 1.1rem; box-shadow: 0 6px 16px rgba(0,0,0,.5);
+}
+.track-card .info { padding: .9rem 1rem; }
+.track-card .title { font-weight: 700; }
+.track-card .artist { font-size: .8rem; color: var(--color-text-secondary); }
+.side-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 20px; padding: 1.2rem; margin-bottom: 1.5rem; }
+.side-card h3 { font-size: 1.15rem; font-weight: 800; display: flex; align-items: center; gap: .5rem; margin-bottom: 1rem; }
+.side-card h3 i { color: #F59E0B; }
+.top-item { display: flex; align-items: center; gap: .8rem; padding: .55rem .4rem; border-radius: 12px; transition: .15s; cursor: pointer; }
+.top-item:hover { background: var(--color-surface-hover); }
+.top-item .rank { width: 26px; text-align: center; font-weight: 900; color: var(--color-text-muted); font-size: 1.1rem; }
+.top-item:nth-child(1) .rank { color: #F59E0B; }
+.top-item:nth-child(2) .rank { color: #D1D5DB; }
+.top-item:nth-child(3) .rank { color: #CD7F32; }
+.top-item img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; }
+.top-item .t-title { font-weight: 700; font-size: .95rem; }
+.top-item .t-meta { display: flex; gap: .7rem; font-size: .75rem; color: var(--color-text-muted); margin-top: 2px; }
+</style></head><body>
+
+  <header class="app-header glass">
+    <div class="header-inner container">
+      <a href="/" class="logo"><img src="/assets/logo-graffiti.svg" alt="Rap Zone"></a>
+      <nav class="main-nav">
+        <a href="/" class="nav-link active">الرئيسية</a>
+        <a href="/discover.html" class="nav-link">اكتشف</a>
+        <a href="/artists.html" class="nav-link">الفنانين</a>
+        <a href="/videos.html" class="nav-link">قوائم التشغيل</a>
+        <a href="/feed.html" class="nav-link">المنشورات</a>
+        <a href="/upload.html" class="nav-link"><i class="fas fa-upload"></i> رفع محتوى</a>
+        <a href="/messages.html" class="nav-link"><i class="fas fa-comments"></i> الشات</a>
+      </nav>
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input id="globalSearch" type="search" placeholder="ابحث عن عضو أو فنان أو أغنية...">
+      </div>
+      <div class="header-actions" id="headerAuthActions">
+        <a href="/login.html" class="nav-link" style="background:none"><i class="fas fa-sign-in-alt"></i> دخول</a>
+        <a href="/register.html" class="nav-link" style="background: linear-gradient(135deg,#8B5CF6,#7C3AED); color:#fff">إنشاء حساب</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="container grid-layout">
+
+      <section>
+        <!-- HERO -->
+        <div class="hero-banner">
+          <img class="bg" src="/assets/rapzone-hero-art.svg" alt="">
+          <div class="hero-overlay"></div>
+          <div class="content">
+            <div class="actions">
+              <button class="btn-listen"><i class="fas fa-play"></i> استمع الآن</button>
+              <button class="btn-more" onclick="location.href='/discover.html'">شاهد المزيد <i class="fas fa-arrow-down"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Latest Releases -->
+        <div class="sec-head">
+          <i class="fas fa-wave-square icon"></i>
+          <h2>أحدث الإصدارات</h2>
+          <span class="link" onclick="location.href='/tracks.html'">عرض الكل</span>
+        </div>
+        <div class="grid grid-3" id="latestTracks"></div>
+
+        <!-- Videos -->
+        <div class="sec-head" style="margin-top: 2rem;">
+          <i class="fas fa-video icon"></i>
+          <h2>أحدث الفيديوهات والبروموهات</h2>
+          <span class="link" onclick="location.href='/videos.html'">عرض الكل</span>
+        </div>
+        <div class="grid grid-3" id="latestVideos"></div>
+      </section>
+
+      <aside>
+        <div class="side-card">
+          <h3><i class="fas fa-fire"></i> الأكثر استماعاً</h3>
+          <div id="topTracksList"></div>
+        </div>
+
+        <div class="side-card">
+          <h3><i class="fas fa-users"></i> فنان مميز</h3>
+          <div style="text-align:center">
+            <img src="/assets/artist-mcjoker.svg" alt="MC Joker" style="width:100%; border-radius:14px; margin-bottom:1rem;">
+            <strong style="font-size:1.1rem">MC Joker</strong>
+            <p style="font-size:.85rem; color:var(--color-text-secondary); margin:.5rem 0 1rem">مغنّي راب ومنتج موسيقي، كلام من القلب</p>
+            <a href="/artist.html?slug=mc-joker" class="btn-listen" style="width:100%; justify-content:center">زيارة الصفحة</a>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <script type="module">
+    async function checkAuth() {
+      const actionsDiv = document.getElementById('headerAuthActions');
+      try {
+        const res = await fetch('/api/auth/me', { credentials: 'include' });
+        const data = await res.json();
+        let user = data.success && data.data?.user ? data.data.user : null;
+        
+        if (!user) {
+          const local = localStorage.getItem('rz_user');
+          if (local) user = JSON.parse(local);
+        }
+
+        if (user) {
+          actionsDiv.innerHTML = `
+            <a href="/profile.html" style="display:flex; align-items:center; gap:10px; text-decoration:none; color:inherit; cursor:pointer;" title="حسابي الشخصي">
+              <img src="${user.avatarUrl || '/assets/avatar.svg'}" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--color-primary);">
+              <span style="font-weight:700; font-size:.95rem; color:#fff;">${user.displayName || user.handle}</span>
+            </a>
+            <button id="logoutBtn" style="background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3); color:#EF4444; cursor:pointer; font-size:.9rem; padding:6px 12px; border-radius:999px; display:inline-flex; align-items:center; gap:6px;" title="تسجيل الخروج">
+              <i class="fas fa-sign-out-alt"></i> خروج
+            </button>
+          `;
+          document.getElementById('logoutBtn').addEventListener('click', async () => {
+            await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+            localStorage.removeItem('rz_user');
+            window.location.replace('/');
+          });
+        }
+      } catch (e) {
+        console.error('Auth check error:', e);
+      }
+    }
+
+    checkAuth();
+
+    async function loadSiteBranding() {
+      try {
+        const response = await fetch('/api/site/settings', { cache: 'no-store' });
+        const result = await response.json();
+        if (!response.ok || !result.success) return;
+        const settings = result.data || {};
+        if (settings.logoUrl) document.querySelectorAll('.logo img').forEach((img) => { img.src = settings.logoUrl; });
+        if (settings.heroUrl) {
+          const hero = document.querySelector('.hero-banner img.bg');
+          if (hero) hero.src = settings.heroUrl;
+        }
+      } catch (error) { console.error('تعذر تحميل هوية الموقع', error); }
+    }
+    loadSiteBranding();
+    document.getElementById('globalSearch')?.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && event.currentTarget.value.trim()) {
+        location.href = '/search.html?q=' + encodeURIComponent(event.currentTarget.value.trim());
+      }
+    });
+
+    async function loadData() {
+      const [tr, top] = await Promise.all([
+        fetch('/api/tracks?limit=6').then(r=>r.json()).catch(()=>({data:{items:[]}})),
+        fetch('/api/tracks?limit=5&sort=top_plays').then(r=>r.json()).catch(()=>({data:{items:[]}}))
+      ]);
+
+      const latest = tr.data.items.length ? tr.data.items : demoTracks.slice(0, 6);
+      const topTracks = top.data.items.length ? top.data.items : demoTracks;
+
+      const demoVideos = [
+        { title: 'حلم كبير — Dream Big', thumbUrl: '/assets/cover-dreambig.svg', artist: 'Rap King', views: 24500 },
+        { title: 'Kalam min El Qalb (Live)', thumbUrl: '/assets/cover-rapnight.svg', artist: 'MC Joker', views: 12000 },
+        { title: 'Hip Hop World Promo', thumbUrl: '/assets/cover-hiphop.svg', artist: 'MC Joker', views: 8700 },
+      ];
+      document.getElementById('latestVideos').innerHTML = demoVideos.map(v => `
+        <div class="track-card" onclick="location.href='/track.html'">
+          <img src="${v.thumbUrl}" alt="">
+          <button class="play-fab"><i class="fas fa-play"></i></button>
+          <div class="info">
+            <div class="title">${v.title}</div>
+            <div class="artist">${v.artist}</div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('latestTracks').innerHTML = latest.map(t => `
+        <div class="track-card" onclick="location.href='/track.html'">
+          <img src="${t.coverUrl || '/assets/placeholder.svg'}" alt="">
+          <button class="play-fab"><i class="fas fa-play"></i></button>
+          <div class="info">
+            <div class="title">${t.title}</div>
+            <div class="artist">${t.artist?.stageName || ''}</div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('topTracksList').innerHTML = topTracks.map((t, i) => `
+        <div class="top-item" onclick="location.href='/track.html'">
+          <span class="rank">${i+1}</span>
+          <img src="${t.coverUrl || '/assets/placeholder.svg'}" alt="">
+          <div>
+            <div class="t-title">${t.title}</div>
+            <div class="t-meta">
+              <span><i class="fas fa-headphones"></i> ${t.playCount || 0}</span>
+              ${t.ratingAvg ? `<span><i class="fas fa-star" style="color:#F59E0B"></i> ${t.ratingAvg}</span>` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    const demoTracks = [
+      { id:1, title:'مستقيل الراب', coverUrl:'/assets/cover-rapnight.svg', artist:{ stageName:'أحمد ديب' }, playCount: 24500, ratingAvg: 4.8 },
+      { id:2, title:'كلام من القلب', coverUrl:'/assets/cover-hiphop.svg', artist:{ stageName:'MC Joker' }, playCount: 12000, ratingAvg: 4.7 },
+      { id:3, title:'حلم كبير', coverUrl:'/assets/cover-dreambig.svg', artist:{ stageName:'Rap King' }, playCount: 9800, ratingAvg: 4.6 },
+      { id:4, title:'Trap Nights', coverUrl:'/assets/cover-headphones.svg', artist:{ stageName:'Rap King' }, playCount: 7400, ratingAvg: 4.5 },
+      { id:5, title:'بيجر الليل', coverUrl:'/assets/cover-rapnight.svg', artist:{ stageName:'MC Joker' }, playCount: 5100, ratingAvg: 4.4 },
+      { id:6, title:'عالم الهيب هوب', coverUrl:'/assets/cover-hiphop.svg', artist:{ stageName:'أحمد ديب' }, playCount: 3900, ratingAvg: 4.3 },
+    ];
+
+    loadData();
+  </script>
+<script src="/js/chat-badge.js"></script>
+</body></html>

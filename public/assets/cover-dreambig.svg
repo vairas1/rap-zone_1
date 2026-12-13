@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <radialGradient id="g1" cx="50%" cy="40%" r="70%">
+      <stop offset="0%" stop-color="#2E2045"/>
+      <stop offset="60%" stop-color="#150F26"/>
+      <stop offset="100%" stop-color="#0A0714"/>
+    </radialGradient>
+    <filter id="n">
+      <feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="600" height="600" fill="url(#g1)"/>
+
+  <!-- Cloud / smoke effect -->
+  <ellipse cx="120" cy="160" rx="140" ry="90" fill="#3B2D59" opacity="0.5"/>
+  <ellipse cx="470" cy="430" rx="160" ry="100" fill="#2E234B" opacity="0.5"/>
+
+  <!-- Rapper raising hand silhouette -->
+  <g transform="translate(150,120)">
+    <circle cx="150" cy="80" r="55" fill="#0B0813" stroke="#7C3AED" stroke-width="3"/>
+    <!-- raised arm -->
+    <path d="M195,90 L265,20" stroke="#0B0813" stroke-width="22" stroke-linecap="round"/>
+    <!-- fist -->
+    <circle cx="275" cy="14" r="18" fill="#0B0813" stroke="#A855F7" stroke-width="3"/>
+    <!-- body -->
+    <path d="M95,290 C100,180 130,120 150,120 C170,120 200,180 205,290 Z" fill="#0B0813" stroke="#7C3AED" stroke-width="3"/>
+    <!-- neon rim lights -->
+    <path d="M105,270 Q130,200 145,140" stroke="#22D3EE" stroke-width="3" fill="none" opacity="0.7"/>
+    <path d="M195,270 Q175,200 160,140" stroke="#A855F7" stroke-width="3" fill="none" opacity="0.7"/>
+  </g>
+
+  <!-- Spray splatter -->
+  <circle cx="440" cy="140" r="5" fill="#22D3EE" opacity="0.7"/>
+  <circle cx="470" cy="170" r="3" fill="#F59E0B" opacity="0.7"/>
+
+  <!-- DREAM BIG graffiti text -->
+  <g filter="url(#n)">
+    <text x="82" y="478" font-family="Impact, 'Arial Black', sans-serif" font-size="84" font-style="italic" font-weight="900" fill="#3B0764">DREAM</text>
+    <text x="80" y="475" font-family="Impact, 'Arial Black', sans-serif" font-size="84" font-style="italic" font-weight="900" fill="#FFFFFF">DREAM</text>
+    <text x="290" y="558" font-family="Impact, 'Arial Black', sans-serif" font-size="84" font-style="italic" font-weight="900" fill="#5B21B6">BIG</text>
+    <text x="288" y="555" font-family="Impact, 'Arial Black', sans-serif" font-size="84" font-style="italic" font-weight="900" fill="#A855F7">BIG</text>
+  </g>
+
+  <!-- Play overlay button (to match the screenshot's play icon) -->
+  <circle cx="300" cy="290" r="46" fill="rgba(10,8,18,0.55)" stroke="#FFFFFF" stroke-width="3"/>
+  <path d="M283,265 L327,290 L283,315 Z" fill="#FFFFFF"/>
+</svg>

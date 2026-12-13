@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إعدادات الحساب — Rap Zone</title>
+<link href="/css/tokens.css" rel="stylesheet">
+<link href="/css/base.css" rel="stylesheet">
+<link href="/css/layout.css" rel="stylesheet">
+<link href="/css/site.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+.settings-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  padding: 2.2rem;
+  max-width: 650px;
+  margin: 2rem auto;
+  box-shadow: 0 20px 40px rgba(0,0,0,.5);
+}
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 1.2rem;
+  margin-bottom: 1.8rem;
+}
+.settings-header h1 { font-size: 1.5rem; font-weight: 900; }
+.form-group { margin-bottom: 1.2rem; }
+.form-group label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+  margin-bottom: 0.4rem;
+}
+.form-group input, .form-group textarea {
+  width: 100%;
+  background: #211C33;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 0.8rem 1rem;
+  color: #fff;
+  font-size: 0.95rem;
+  font-family: inherit;
+}
+.form-group input:focus, .form-group textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+}
+.btn-save {
+  background: linear-gradient(135deg,#8B5CF6,#7C3AED);
+  color: #fff;
+  font-weight: 800;
+  padding: 0.8rem 2rem;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(124,58,237,.45);
+}
+.btn-save:hover { transform: translateY(-2px); }
+.image-pickers { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.4rem; }
+.image-picker { background:#211C33; border:1px dashed var(--color-border); border-radius:14px; padding:1rem; }
+.image-picker label { display:block; margin-bottom:.5rem; font-weight:700; }
+@media (max-width:600px) { .image-pickers { grid-template-columns:1fr; } }
+</style>
+</head>
+<body class="app">
+
+  <header class="app-header">
+    <div class="header-inner container">
+      <a href="/" class="logo"><img src="/assets/logo-graffiti.svg" alt="Rap Zone"></a>
+      <nav class="main-nav">
+        <a href="/" class="nav-link"><i class="fas fa-home"></i> الرئيسية</a>
+        <a href="/profile.html" class="nav-link"><i class="fas fa-user"></i> بروفايلي</a>
+        <a href="/upload.html" class="nav-link"><i class="fas fa-upload"></i> رفع محتوى</a>
+      </nav>
+      <div class="header-actions">
+        <button class="btn-primary" onclick="location.href='/profile.html'" style="padding:.5rem 1.2rem; font-size:.85rem;">العودة للملف</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="container">
+      <div class="settings-card">
+        <div class="settings-header">
+          <h1>تعديل الملف الشخصي</h1>
+          <i class="fas fa-cog" style="color:var(--color-primary); font-size:1.4rem;"></i>
+        </div>
+
+        <form id="settingsForm">
+          <div class="form-group">
+            <label>الاسم الظاهر</label>
+            <input type="text" id="displayName" required>
+          </div>
+
+          <div class="form-group">
+            <label>رقم الهاتف</label>
+            <input type="text" id="phone" placeholder="01xxxxxxxxx">
+          </div>
+
+          <div class="form-group">
+            <label>المدينة / البلد</label>
+            <input type="text" id="city" placeholder="مثال: القاهرة، مصر">
+          </div>
+
+          <div class="form-group">
+            <label>النبذة التعريفية (Bio)</label>
+            <textarea id="bio" rows="4" placeholder="اكتب نبذة عنك أو عن أعمالك الموسيقية..."></textarea>
+          </div>
+
+          <div class="image-pickers">
+            <div class="image-picker"><label>الصورة الشخصية</label><input id="avatarFile" type="file" accept="image/*"></div>
+            <div class="image-picker"><label>صورة الغلاف</label><input id="coverFile" type="file" accept="image/*"></div>
+          </div>
+
+          <h3 style="margin:1.5rem 0 1rem;">وسائل التواصل</h3>
+          <div class="form-group"><label>YouTube</label><input id="socialYoutube" type="url" placeholder="رابط قناتك"></div>
+          <div class="form-group"><label>Facebook</label><input id="socialFacebook" type="url" placeholder="رابط حسابك"></div>
+          <div class="form-group"><label>Instagram</label><input id="socialInstagram" type="url" placeholder="رابط حسابك"></div>
+          <div class="form-group"><label>Anghami</label><input id="socialAnghami" type="url" placeholder="رابط صفحتك"></div>
+          <div class="form-group"><label>TikTok</label><input id="socialTiktok" type="url" placeholder="رابط حسابك"></div>
+          <div class="form-group"><label>Spotify</label><input id="socialSpotify" type="url" placeholder="رابط صفحتك"></div>
+          <div class="form-group"><label>موقعك الإلكتروني</label><input id="socialWebsite" type="url" placeholder="https://"></div>
+
+          <h3 id="password-section" style="margin:1.5rem 0 1rem;">تغيير كلمة المرور</h3>
+          <div class="form-group"><label>كلمة المرور الحالية</label><input id="currentPassword" type="password" autocomplete="current-password"></div>
+          <div class="form-group"><label>كلمة المرور الجديدة</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password"></div>
+          <div class="form-group"><label>تأكيد كلمة المرور الجديدة</label><input id="confirmPassword" type="password" minlength="8" autocomplete="new-password"></div>
+
+          <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:2rem;">
+            <button type="button" class="nav-link" style="background:#211C33; border:none; padding:.7rem 1.5rem; border-radius:999px;" onclick="history.back()">إلغاء</button>
+            <button type="submit" class="btn-save" id="saveBtn">حفظ التعديلات</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    async function init() {
+      try {
+        const res = await fetch('/api/auth/me', { credentials: 'include' });
+        const data = await res.json();
+        const user = data.data?.user;
+        if (!user) {
+          window.location.replace('/login.html');
+          return;
+        }
+
+        document.getElementById('displayName').value = user.displayName || user.handle;
+        if (user.phone) document.getElementById('phone').value = user.phone;
+        if (user.city) document.getElementById('city').value = user.city;
+        if (user.bio) document.getElementById('bio').value = user.bio;
+        for (const key of ['Youtube','Facebook','Instagram','Anghami','Tiktok','Spotify','Website']) {
+          if (user['social' + key]) document.getElementById('social' + key).value = user['social' + key];
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    init();
+
+    document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = true;
+      btn.textContent = 'جارٍ الحفظ...';
+
+      const displayName = document.getElementById('displayName').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const city = document.getElementById('city').value.trim();
+      const bio = document.getElementById('bio').value.trim();
+      const profile = {
+        displayName, phone, city, bio,
+        socialYoutube: document.getElementById('socialYoutube').value.trim(),
+        socialFacebook: document.getElementById('socialFacebook').value.trim(),
+        socialInstagram: document.getElementById('socialInstagram').value.trim(),
+        socialAnghami: document.getElementById('socialAnghami').value.trim(),
+        socialTiktok: document.getElementById('socialTiktok').value.trim(),
+        socialSpotify: document.getElementById('socialSpotify').value.trim(),
+        socialWebsite: document.getElementById('socialWebsite').value.trim()
+      };
+
+      try {
+        await changePassword();
+        for (const [field, id] of [['avatar','avatarFile'], ['cover','coverFile']]) {
+          const file = document.getElementById(id).files[0];
+          if (!file) continue;
+          const form = new FormData();
+          form.append(field, file);
+          const uploadRes = await fetch('/api/uploads/media', { method:'POST', credentials:'include', body:form });
+          const uploadData = await uploadRes.json();
+          if (!uploadRes.ok || !uploadData.success) throw new Error(uploadData.error?.message || 'تعذر رفع الصورة');
+        }
+        const res = await fetch('/api/auth/profile', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify(profile)
+        });
+        const data = await res.json();
+        if (data.success) {
+          localStorage.setItem('rz_user', JSON.stringify(data.data.user));
+          alert('تم تحديث البيانات بنجاح!');
+          window.location.replace('/profile.html');
+        } else {
+          throw new Error(data.error?.message || 'حدث خطأ أثناء التحديث');
+        }
+      } catch (err) {
+        alert(err.message);
+        btn.disabled = false;
+        btn.textContent = 'حفظ التعديلات';
+      }
+    });
+
+    async function changePassword() {
+      const currentPassword = document.getElementById('currentPassword').value;
+      const newPassword = document.getElementById('newPassword').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      if (!currentPassword && !newPassword && !confirmPassword) return;
+      if (newPassword.length < 8 || newPassword !== confirmPassword) {
+        throw new Error('تأكد من كلمة المرور الجديدة (8 أحرف على الأقل)');
+      }
+      const response = await fetch('/api/auth/password', {
+        method:'POST', credentials:'include',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({ currentPassword, newPassword })
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error?.message || 'تعذر تغيير كلمة المرور');
+    }
+  </script>
+</body>
+</html>

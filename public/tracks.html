@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>التراكات — Rap Zone</title>
+<link href="/css/tokens.css" rel="stylesheet">
+<link href="/css/base.css" rel="stylesheet">
+<link href="/css/layout.css" rel="stylesheet">
+<link href="/css/site.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+.page-title { display: flex; align-items: center; gap: .8rem; margin-bottom: 1.2rem; }
+.page-title i { color: #A78BFA; font-size: 1.4rem; }
+.page-title h1 { font-size: 1.7rem; font-weight: 900; }
+.sort-chips { display: flex; gap: .6rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.chip {
+  padding: .45rem 1.1rem;
+  border-radius: 999px;
+  font-size: .85rem;
+  font-weight: 600;
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+  transition: .15s;
+}
+.chip:hover { color: #fff; }
+.chip.active { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+
+.tcard {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: .2s;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.tcard:hover { transform: translateY(-4px); border-color: var(--color-border-hover); }
+.tcard .tc-img { position: relative; height: 150px; }
+.tcard .tc-img img { width: 100%; height: 100%; object-fit: cover; }
+.tcard .tc-play {
+  position: absolute; left: 12px; bottom: 12px;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg,#8B5CF6,#7C3AED);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 6px 16px rgba(0,0,0,.5);
+}
+.tcard .tc-img .dur {
+  position: absolute; bottom: 8px; right: 8px;
+  background: rgba(0,0,0,.75);
+  color: #fff; font-size: .7rem;
+  padding: 2px 8px; border-radius: 6px;
+}
+.tcard .tc-info { padding: .9rem 1rem; }
+.tcard .tc-name { font-weight: 700; }
+.tcard .tc-artist { font-size: .8rem; color: var(--color-text-secondary); }
+.tcard .tc-stats { display: flex; gap: 1rem; font-size: .75rem; color: var(--color-text-muted); margin-top: 8px; }
+</style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner container">
+      <a href="/" class="logo"><img src="/assets/logo-graffiti.svg" alt="Rap Zone"></a>
+      <nav class="main-nav">
+        <a href="/" class="nav-link"><i class="fas fa-home"></i> الرئيسية</a>
+        <a href="/discover.html" class="nav-link"><i class="fas fa-compass"></i> اكتشف</a>
+        <a href="/artists.html" class="nav-link"><i class="fas fa-users"></i> الفنانون</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn"><i class="fas fa-search"></i></button>
+        <button class="icon-btn"><i class="fas fa-bell"></i></button>
+        <img src="/assets/avatar.svg" style="width:38px;height:38px;border-radius:50%;object-fit:cover" alt="">
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="container">
+      <div class="page-title"><i class="fas fa-music"></i><h1>التراكات</h1></div>
+
+      <div class="sort-chips">
+        <button class="chip active">الأكثر استماعًا</button>
+        <button class="chip">الأحدث</button>
+        <button class="chip">الأعلى تقييمًا</button>
+        <button class="chip">موسيقى هادئة</button>
+        <button class="chip">تراب</button>
+      </div>
+
+      <div class="grid grid-4" id="tracksGrid"></div>
+    </div>
+  </main>
+
+  <script type="module">
+    const demoTracks = [
+      { title: 'مستقيل الراب', artist: 'أحمد ديب', cover: '/assets/cover-rapnight.svg', dur: '3:45', plays: '24.5K', rating: '4.8' },
+      { title: 'كلام من القلب', artist: 'MC Joker', cover: '/assets/cover-hiphop.svg', dur: '4:12', plays: '12K', rating: '4.7' },
+      { title: 'حلم كبير', artist: 'Rap King', cover: '/assets/cover-dreambig.svg', dur: '3:50', plays: '9.8K', rating: '4.6' },
+      { title: 'Trap Nights', artist: 'Rap King', cover: '/assets/cover-headphones.svg', dur: '3:05', plays: '7.4K', rating: '4.5' },
+      { title: 'بيجر الليل', artist: 'MC Joker', cover: '/assets/cover-rapnight.svg', dur: '2:58', plays: '5.1K', rating: '4.4' },
+      { title: 'عالم الهيب هوب', artist: 'أحمد ديب', cover: '/assets/cover-hiphop.svg', dur: '4:30', plays: '3.9K', rating: '4.3' },
+      { title: 'Rim Fire', artist: 'Rap King', cover: '/assets/cover-dreambig.svg', dur: '3:20', plays: '3.1K', rating: '4.2' },
+      { title: 'Streets of Cairo', artist: 'Beat Maker Z', cover: '/assets/cover-headphones.svg', dur: '3:44', plays: '2.2K', rating: '4.1' },
+    ];
+
+    document.getElementById('tracksGrid').innerHTML = demoTracks.map(t => `
+      <div class="tcard">
+        <div class="tc-img">
+          <img src="${t.cover}" alt="">
+          <button class="tc-play"><i class="fas fa-play"></i></button>
+          <span class="dur">${t.dur}</span>
+        </div>
+        <div class="tc-info">
+          <div class="tc-name">${t.title}</div>
+          <div class="tc-artist">${t.artist}</div>
+          <div class="tc-stats">
+            <span><i class="fas fa-headphones"></i> ${t.plays}</span>
+            <span><i class="fas fa-star" style="color:#F59E0B"></i> ${t.rating}</span>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  </script>
+</body>
+</html>

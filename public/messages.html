@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>المحادثات — Rap Zone</title>
+  <link href="/css/tokens.css" rel="stylesheet">
+  <link href="/css/base.css" rel="stylesheet">
+  <link href="/css/layout.css" rel="stylesheet">
+  <link href="/css/site.css" rel="stylesheet">
+  <style>
+    .chat{display:grid;grid-template-columns:280px 1fr;max-width:1100px;height:calc(100vh - 90px);margin:auto;background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;overflow:hidden}
+    .list{border-left:1px solid var(--color-border);overflow:auto}.list h2,.head{padding:1rem;margin:0;border-bottom:1px solid var(--color-border)}
+    .conv{display:flex;gap:.7rem;padding:.8rem;cursor:pointer;border-bottom:1px solid var(--color-border)}.conv:hover,.conv.active{background:#211C33}
+    .conv img,.head img{width:42px;height:42px;border-radius:50%;object-fit:cover}.meta{flex:1}.name{font-weight:800}.last{font-size:.78rem;color:var(--color-text-muted)}
+    .room{display:flex;flex-direction:column;min-width:0;height:100%;min-height:0;overflow:hidden}.head{display:flex;align-items:center;gap:.7rem;flex:0 0 auto}.head small{display:block;color:var(--color-text-muted)}
+    .msgs{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:1rem}.msg{max-width:70%;padding:.65rem .9rem;border-radius:16px;background:#211C33;margin:.5rem 0;overflow-wrap:anywhere}.msg.mine{margin-right:auto;background:linear-gradient(135deg,#7c3aed,#5b21b6)}
+    .time{display:block;font-size:.65rem;color:#bbb;margin-top:4px}.compose{display:flex;gap:.5rem;padding:.8rem;border-top:1px solid var(--color-border)}
+    .compose{flex:0 0 auto;background:var(--color-surface);position:relative;z-index:2}.compose input,.user-search{flex:1;background:#211C33;border:1px solid var(--color-border);border-radius:999px;color:#fff;padding:.7rem;min-width:0}
+    .compose button{border:0;border-radius:50%;width:42px;background:var(--color-primary);color:#fff;cursor:pointer}
+    .search-wrap{padding:.7rem;border-bottom:1px solid var(--color-border)}.user-results{margin-top:.4rem}
+    .list-title{display:flex;align-items:center;justify-content:space-between}.notify-btn{border:1px solid var(--color-border);background:#211C33;color:#fff;border-radius:8px;padding:.35rem .5rem;cursor:pointer;font-size:.75rem}.unread-badge{display:inline-flex;min-width:20px;height:20px;align-items:center;justify-content:center;border-radius:999px;background:#ef4444;color:#fff;font-size:.72rem;margin-right:.35rem}.unread-badge[hidden]{display:none}
+    .incoming-notice{position:fixed;right:24px;bottom:24px;z-index:20;background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;padding:.85rem 1rem;border-radius:14px;box-shadow:0 8px 30px #0008;display:none;cursor:pointer}
+    .emoji{display:flex;flex:0 0 auto;gap:.3rem;padding:0 .8rem .5rem;flex-wrap:wrap}.emoji button{background:none;border:0;font-size:1.25rem;cursor:pointer}
+    @media(max-width:700px){.chat{grid-template-columns:1fr;height:calc(100vh - 30px)}.list{display:none}.list.show{display:block}.room{height:100%;min-height:0}}
+  </style>
+</head>
+<body>
+  <div id="incomingNotice" class="incoming-notice">🔔 لديك رسالة جديدة في الشات</div>
+  <main class="app-main"><div class="container"><div class="chat">
+    <aside class="list" id="conversationList">
+      <h2 class="list-title"><span>المحادثات <b id="unreadBadge" class="unread-badge" hidden>0</b></span><button id="notifyButton" class="notify-btn" type="button">تفعيل التنبيه</button></h2>
+      <div class="search-wrap"><input id="userSearch" class="user-search" placeholder="ابحث عن عضو..."><div id="userResults" class="user-results"></div></div>
+    </aside>
+    <section class="room">
+      <div class="head" id="roomHead">اختر محادثة للبدء</div>
+      <div class="msgs" id="messagesList"></div>
+      <div class="emoji"><button type="button">🎤</button><button type="button">🔥</button><button type="button">👑</button><button type="button">💜</button><button type="button">🎧</button><button type="button">😂</button><button type="button">🎶</button></div>
+      <form class="compose" id="messageForm"><input id="messageInput" placeholder="اكتب رسالتك..." autocomplete="off"><button type="submit">➤</button></form>
+    </section>
+  </div></div></main>
+  <script type="module">
+    let activeConversation = null;
+    let currentUser = null;
+    let lastSeenMessageId = null;
+    let previousUnread = null;
+    let audioContext = null;
+    const list = document.getElementById('conversationList');
+    const messages = document.getElementById('messagesList');
+    const head = document.getElementById('roomHead');
+    const input = document.getElementById('messageInput');
+    const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#039;' }[c]));
+
+    async function api(url, options = {}) {
+      const response = await fetch(url, { credentials:'include', ...options });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error?.message || 'تعذر تنفيذ العملية');
+      return result.data;
+    }
+
+    async function loadConversations() {
+      const data = await api('/api/chat/conversations');
+      const search = list.querySelector('.search-wrap');
+      const unread = (data.items || []).reduce((sum, item) => sum + Number(item.unreadCount || 0), 0);
+      const badge = document.getElementById('unreadBadge');
+      if (badge) {
+        badge.textContent = unread > 99 ? '99+' : String(unread);
+        badge.hidden = unread === 0;
+      }
+      if (previousUnread !== null && unread > previousUnread) {
+        playMessageSound();
+        showMessageNotification();
+        showIncomingNotice();
+      }
+      previousUnread = unread;
+      list.innerHTML = `<h2 class="list-title"><span>المحادثات <b id="unreadBadge" class="unread-badge" ${unread ? '' : 'hidden'}>${unread > 99 ? '99+' : unread}</b></span><button id="notifyButton" class="notify-btn" type="button">تفعيل التنبيه</button></h2>`;
+      list.appendChild(search);
+      updateNotificationButton();
+      list.insertAdjacentHTML('beforeend', (data.items || []).map((conversation) => `
+        <div class="conv ${activeConversation === conversation.id ? 'active' : ''}" data-conversation="${conversation.id}">
+          <img src="${conversation.otherUser?.avatarUrl || '/assets/avatar.svg'}" alt="">
+          <div class="meta"><div class="name">${escapeHtml(conversation.otherUser?.displayName || conversation.title)} ${conversation.unreadCount ? `<b class="unread-badge">${conversation.unreadCount}</b>` : ''}</div>
+          <div class="last">${escapeHtml(conversation.lastMessage?.body || 'ابدأ المحادثة')}</div></div>
+        </div>`).join(''));
+      list.querySelectorAll('[data-conversation]').forEach((item) => {
+        item.onclick = () => openConversation(Number(item.dataset.conversation));
+      });
+    }
+
+    async function openConversation(id) {
+      activeConversation = id;
+      lastSeenMessageId = null;
+      const data = await api('/api/chat/conversations/' + id);
+      const other = data.conversation.otherUser;
+      head.innerHTML = `<img src="${other?.avatarUrl || '/assets/avatar.svg'}" alt=""><div><b>${escapeHtml(other?.displayName || data.conversation.title)}</b><small>@${escapeHtml(other?.handle || '')}</small></div>`;
+      await loadMessages();
+      await loadConversations();
+    }
+
+    async function loadMessages() {
+      if (!activeConversation) return;
+      const data = await api('/api/chat/messages/' + activeConversation + '?limit=100');
+      const items = data.items || [];
+      const newest = items[items.length - 1];
+      if (newest && lastSeenMessageId !== null && newest.id > lastSeenMessageId && newest.senderId !== currentUser.id) {
+        playMessageSound();
+        showMessageNotification();
+        showIncomingNotice();
+      }
+      if (newest) lastSeenMessageId = newest.id;
+      messages.innerHTML = items.map((message) => `
+        <div class="msg ${message.senderId === currentUser.id ? 'mine' : ''}">
+          ${escapeHtml(message.body)}<span class="time">${new Date(message.createdAt).toLocaleString('ar-EG')}</span>
+        </div>`).join('');
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function playMessageSound() {
+      try {
+        audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+        if (audioContext.state === 'suspended') audioContext.resume();
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(740, audioContext.currentTime);
+        oscillator.frequency.exponentialRampToValueAtTime(1040, audioContext.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.18, audioContext.currentTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.35);
+        oscillator.connect(gain).connect(audioContext.destination);
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + 0.36);
+      } catch {}
+    }
+
+    function updateNotificationButton() {
+      const button = document.getElementById('notifyButton');
+      if (!button) return;
+      button.textContent = 'Notification' in window && Notification.permission === 'granted'
+        ? 'التنبيهات مفعلة' : 'تفعيل التنبيه';
+      button.onclick = async () => {
+        if (!('Notification' in window)) return alert('المتصفح لا يدعم إشعارات سطح المكتب');
+        const permission = await Notification.requestPermission();
+        updateNotificationButton();
+        if (permission !== 'granted') return;
+        try {
+          if ('serviceWorker' in navigator && 'PushManager' in window) {
+            const registration = await navigator.serviceWorker.register('/sw.js');
+            const keyResponse = await fetch('/api/push/public-key');
+            const keyData = await keyResponse.json();
+            const subscription = await registration.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: urlBase64ToUint8Array(keyData.data.publicKey),
+            });
+            await api('/api/push/subscribe', {
+              method:'POST',
+              headers:{'Content-Type':'application/json'},
+              body:JSON.stringify(subscription.toJSON()),
+            });
+          }
+          new Notification('Rap Zone', { body:'تم تفعيل إشعارات الشات 🎤', icon:'/assets/avatar.svg' });
+        } catch {
+          // يظل التنبيه داخل الصفحة فعالًا حتى لو لم يدعم المتصفح Web Push.
+          new Notification('Rap Zone', { body:'تم تفعيل التنبيه أثناء فتح الموقع 🎤' });
+        }
+      };
+    }
+
+    function urlBase64ToUint8Array(value) {
+      const padding = '='.repeat((4 - value.length % 4) % 4);
+      const base64 = (value + padding).replace(/-/g, '+').replace(/_/g, '/');
+      return Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+    }
+
+    function showMessageNotification() {
+      if (!('Notification' in window) || Notification.permission !== 'granted' || document.visibilityState === 'visible') return;
+      new Notification('رسالة جديدة — Rap Zone', {
+        body: 'لديك رسالة جديدة في الشات',
+        icon: '/assets/avatar.svg',
+        tag: 'rap-zone-chat',
+      });
+    }
+
+    function showIncomingNotice() {
+      const notice = document.getElementById('incomingNotice');
+      if (!notice) return;
+      notice.style.display = 'block';
+      clearTimeout(showIncomingNotice.timer);
+      showIncomingNotice.timer = setTimeout(() => { notice.style.display = 'none'; }, 5000);
+      notice.onclick = () => { notice.style.display = 'none'; };
+    }
+
+    async function startConversation(userId) {
+      let response = await fetch('/api/chat/dm/' + userId, { method:'POST', credentials:'include' });
+      if (response.status === 403) {
+        await fetch('/api/users/' + userId + '/follow', { method:'POST', credentials:'include' });
+        response = await fetch('/api/chat/dm/' + userId, { method:'POST', credentials:'include' });
+      }
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error?.message || 'تعذر بدء المحادثة');
+      await openConversation(result.data.conversation.id);
+    }
+
+    document.querySelectorAll('.emoji button').forEach((button) => {
+      button.onclick = () => { input.value += button.textContent; input.focus(); };
+    });
+
+    document.getElementById('messageForm').onsubmit = async (event) => {
+      event.preventDefault();
+      if (!activeConversation) return alert('اختر محادثة أولًا');
+      const body = input.value.trim();
+      if (!body) return;
+      try {
+        await api('/api/chat/messages/' + activeConversation, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ body }) });
+        input.value = '';
+        await loadMessages();
+        await loadConversations();
+      } catch (error) { alert(error.message); }
+    };
+
+    document.getElementById('userSearch').oninput = async (event) => {
+      const query = event.target.value.trim();
+      const output = document.getElementById('userResults');
+      if (query.length < 2) { output.innerHTML = ''; return; }
+      const response = await fetch('/api/search?q=' + encodeURIComponent(query));
+      const result = await response.json();
+      output.innerHTML = (result.data?.users || []).slice(0, 6).map((user) => `
+        <div class="conv" data-user="${user.id}"><img src="${user.avatarUrl || '/assets/avatar.svg'}" alt=""><div class="name">${escapeHtml(user.displayName)}</div></div>`).join('');
+      output.querySelectorAll('[data-user]').forEach((item) => {
+        item.onclick = () => startConversation(Number(item.dataset.user)).catch((error) => alert(error.message));
+      });
+    };
+
+    async function init() {
+      const data = await api('/api/auth/me');
+      if (!data.user) return location.replace('/login.html?redirect=/messages.html');
+      currentUser = data.user;
+      await loadConversations();
+      const target = new URLSearchParams(location.search).get('user');
+      if (target) await startConversation(Number(target));
+      updateNotificationButton();
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loadConversations().catch(() => {}); });
+      setInterval(() => {
+        loadConversations().catch(() => {});
+        if (activeConversation) loadMessages().catch(() => {});
+      }, 4000);
+    }
+    init().catch((error) => alert(error.message));
+  </script>
+</body>
+</html>

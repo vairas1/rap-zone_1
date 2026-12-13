@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="vign" cx="50%" cy="25%" r="90%">
+      <stop offset="0%" stop-color="#171029"/>
+      <stop offset="55%" stop-color="#0D0918"/>
+      <stop offset="100%" stop-color="#07050D"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#vign)"/>
+
+  <!-- Faint graffiti tags scattered across the background -->
+  <g opacity="0.05" fill="none" stroke="#A855F7" stroke-width="3">
+    <text x="150" y="220" font-family="Impact, 'Arial Black', sans-serif" font-size="120" font-style="italic" transform="rotate(-8 150 220)">FLEX</text>
+    <text x="1450" y="180" font-family="Impact, 'Arial Black', sans-serif" font-size="100" font-style="italic" transform="rotate(6 1450 180)">FLOW</text>
+    <text x="1600" y="820" font-family="Impact, 'Arial Black', sans-serif" font-size="130" font-style="italic" transform="rotate(-5 1600 820)">VERSE</text>
+    <text x="200" y="880" font-family="Impact, 'Arial Black', sans-serif" font-size="110" font-style="italic" transform="rotate(7 200 880)">BEAT</text>
+    <text x="800" y="980" font-family="Impact, 'Arial Black', sans-serif" font-size="90" font-style="italic" transform="rotate(-4 800 980)">HOOD</text>
+  </g>
+
+  <!-- Spray dots -->
+  <g opacity="0.08" fill="#A855F7">
+    <circle cx="300" cy="400" r="3"/>
+    <circle cx="340" cy="380" r="2"/>
+    <circle cx="1600" cy="500" r="3"/>
+    <circle cx="1640" cy="530" r="2"/>
+    <circle cx="950" cy="200" r="2.5"/>
+    <circle cx="980" cy="230" r="2"/>
+  </g>
+</svg>

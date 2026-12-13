@@ -1,0 +1,29 @@
+/* Rap Zone — Updated Tokens & Design System */
+:root {
+  --color-bg: #0A0812;
+  --color-bg-alt: #120F1D;
+  --color-surface: #181424;
+  --color-surface-elevated: #211C33;
+  --color-surface-hover: #2D2645;
+  
+  --color-text: #FFFFFF;
+  --color-text-secondary: #A19CB8;
+  --color-text-muted: #6E688A;
+  
+  --color-primary: #8B5CF6;
+  --color-primary-hover: #7C3AED;
+  --color-primary-light: #A78BFA;
+  --color-primary-glow: rgba(139, 92, 246, 0.35);
+  
+  --color-accent: #22D3EE;
+  --color-gold: #F59E0B;
+  
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-hover: rgba(139, 92, 246, 0.4);
+  
+  --font-family: 'Cairo', system-ui, sans-serif;
+  
+  --header-height: 76px;
+  --player-height: 92px;
+  --container-max: 1380px;
+}

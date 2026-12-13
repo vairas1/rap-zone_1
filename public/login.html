@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تسجيل الدخول — Rap Zone</title>
+<link href="/css/tokens.css" rel="stylesheet">
+<link href="/css/base.css" rel="stylesheet">
+<link href="/css/layout.css" rel="stylesheet">
+<link href="/css/site.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+.auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 4rem 1rem 2rem; }
+.auth-card { width: 100%; max-width: 420px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 24px; padding: 2.2rem; box-shadow: 0 25px 60px rgba(0,0,0,.55); }
+.auth-card .auth-logo { text-align: center; margin-bottom: 1.6rem; }
+.auth-card .auth-logo img { height: 52px; margin: 0 auto; }
+.auth-card h1 { text-align: center; font-size: 1.5rem; font-weight: 900; margin-bottom: .4rem; }
+.auth-card .sub { text-align: center; color: var(--color-text-muted); font-size: .9rem; margin-bottom: 1.6rem; }
+.fg { margin-bottom: 1.1rem; }
+.fg label { display: block; font-size: .85rem; font-weight: 600; color: var(--color-text-secondary); margin-bottom: .4rem; }
+.fg input { width: 100%; background: #211C33; border: 1px solid var(--color-border); border-radius: 12px; padding: .8rem 1rem; color: #fff; font-size: .95rem; }
+.fg input:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-glow); }
+.remember-row { display: flex; align-items: center; justify-content: space-between; margin: .4rem 0 1.4rem; font-size: .85rem; color: var(--color-text-secondary); }
+.remember-row a { color: var(--color-primary-light); }
+.auth-submit { width: 100%; background: linear-gradient(135deg,#8B5CF6,#7C3AED); color: #fff; font-weight: 800; font-size: 1rem; padding: .9rem; border-radius: 999px; border: none; cursor: pointer; box-shadow: 0 8px 24px rgba(124,58,237,.45); transition: .2s; }
+.auth-submit:hover { transform: translateY(-2px); }
+.switch { text-align: center; margin-top: 1.4rem; font-size: .9rem; color: var(--color-text-secondary); }
+.switch a { color: var(--color-primary-light); font-weight: 700; }
+</style>
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo"><img src="/assets/logo-graffiti.svg" alt="Rap Zone"></div>
+      <h1>أهلاً بعودتك</h1>
+      <p class="sub">سجّل دخولك لتواصل مع مجتمع Rap Zone</p>
+
+      <form id="loginForm">
+        <div class="fg">
+          <label>البريد الإلكتروني أو اسم المستخدم</label>
+          <input type="text" id="identifier" required placeholder="example@mail.com أو @user">
+        </div>
+        <div class="fg">
+          <label>كلمة المرور</label>
+          <input type="password" id="password" required placeholder="••••••••">
+        </div>
+        <div class="remember-row">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+            <input type="checkbox" id="remember" style="width:auto"> تذكرني
+          </label>
+          <a href="#">نسيت كلمة المرور؟</a>
+        </div>
+        <button class="auth-submit" type="submit" id="submitBtn">دخول</button>
+      </form>
+
+      <div class="switch">ليس لديك حساب؟ <a href="/register.html">أنشئ حسابًا</a></div>
+    </div>
+  </div>
+
+  <script type="module">
+    const loginMode = new URLSearchParams(window.location.search).get('mode') === 'admin' ? 'admin' : 'member';
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = 'جارٍ الدخول...';
+
+      const identifier = document.getElementById('identifier').value.trim();
+      const password = document.getElementById('password').value;
+      const remember = document.getElementById('remember').checked;
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ identifier, password, remember })
+        });
+        
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.error?.message || 'اسم المستخدم أو كلمة المرور غير صحيحة');
+        }
+
+        // حفظ بيانات المستخدم في التخزين المحلي لتحديث الواجهة فوراً
+        localStorage.setItem('rz_user', JSON.stringify(data.data.user));
+        const isAdmin = Number(data.data.user.roleLevel || 0) >= 3;
+        if (loginMode === 'admin' && !isAdmin) {
+          await fetch('/api/auth/logout', { method:'POST', credentials:'include' });
+          localStorage.removeItem('rz_user');
+          throw new Error('هذا الحساب ليس لديه صلاحية دخول الإدارة');
+        }
+        
+        const redirect = new URLSearchParams(window.location.search).get('redirect');
+        window.location.replace(isAdmin ? '/admin.html' : (redirect && redirect.startsWith('/') ? redirect : '/'));
+      } catch (err) {
+        alert(err.message || 'حدث خطأ في الاتصال بالخادم');
+        btn.disabled = false;
+        btn.textContent = 'دخول';
+      }
+    });
+  </script>
+</body>
+</html>

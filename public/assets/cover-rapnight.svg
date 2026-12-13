@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="80%">
+      <stop offset="0%" stop-color="#312055"/>
+      <stop offset="55%" stop-color="#191030"/>
+      <stop offset="100%" stop-color="#0A0616"/>
+    </radialGradient>
+    <linearGradient id="spot" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#A855F7" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#A855F7" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <!-- Spotlight cone -->
+  <polygon points="200,-40 80,400 320,400" fill="url(#spot)"/>
+  <!-- Crowd silhouettes -->
+  <g fill="#07040F">
+    <path d="M0,400 L0,330 Q40,310 80,332 L100,300 L140,335 Q190,315 240,338 L280,305 L320,335 Q360,315 400,335 L400,400 Z"/>
+    <!-- raised hands -->
+    <g stroke="#07040F" stroke-width="10" stroke-linecap="round" fill="none">
+      <line x1="60" y1="320" x2="75" y2="275"/>
+      <line x1="150" y1="325" x2="130" y2="270"/>
+      <line x1="255" y1="325" x2="275" y2="265"/>
+      <line x1="340" y1="325" x2="355" y2="275"/>
+    </g>
+  </g>
+  <!-- Rapper on stage silhouette -->
+  <g transform="translate(150,90)">
+    <ellipse cx="50" cy="0" rx="46" ry="52" fill="#0B0716" opacity="0.5"/>
+    <circle cx="50" cy="22" r="24" fill="#07040F"/>
+    <path d="M10,120 Q12,70 50,64 Q88,70 90,120 Z" fill="#07040F"/>
+    <line x1="74" y1="84" x2="96" y2="52" stroke="#07040F" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="100" cy="46" r="10" fill="#22D3EE" opacity="0.9"/>
+    <!-- neon rim -->
+    <path d="M22,112 Q24,78 50,72" stroke="#A855F7" stroke-width="2.5" fill="none" opacity="0.8"/>
+  </g>
+  <!-- RAP graffiti -->
+  <g>
+    <text x="60" y="120" font-family="Impact, 'Arial Black', sans-serif" font-size="88" font-style="italic" font-weight="900" fill="#2E1065">RAP</text>
+    <text x="57" y="117" font-family="Impact, 'Arial Black', sans-serif" font-size="88" font-style="italic" font-weight="900" fill="#FFFFFF">RAP</text>
+  </g>
+</svg>
