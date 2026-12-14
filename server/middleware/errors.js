@@ -6,7 +6,7 @@ export function errorHandler(err, req, res, next) {
     return next(err);
   }
 
-  const isDev = config.env === 'development';
+  const isDev = config.env === 'development' || Boolean(process.env.VERCEL);
 
   if (err instanceof AppError) {
     return res.status(err.statusCode).json({
