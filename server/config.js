@@ -27,7 +27,10 @@ loadDotEnv();
 const bool = (v, d = false) => (v === undefined ? d : ['1', 'true', 'yes', 'on'].includes(String(v).toLowerCase()));
 const int = (v, d) => (v === undefined || v === '' || Number.isNaN(Number(v)) ? d : parseInt(v, 10));
 
-const DATA_DIR = path.resolve(root, process.env.DATA_DIR || 'data');
+// نظام ملفات Vercel للكتابة مؤقت فقط؛ نستخدم /tmp حتى لا يفشل بدء الـ Function.
+const DATA_DIR = process.env.VERCEL
+  ? path.resolve(process.env.DATA_DIR || '/tmp/rapzone-data')
+  : path.resolve(root, process.env.DATA_DIR || 'data');
 const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
 
 /** سرّ ثابت للتوقيع يُنشأ تلقائيًا ويُحفظ في data/.secret عند أول تشغيل */
