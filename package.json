@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Rap Zone — منصة فناني الراب والهيب هوب: استكشاف، رفع تراكات، فيديوهات، منشورات، محادثات، ولوحة تحكم إدارة",
   "engines": {
-    "node": "20.x"
+    "node": "22.x"
   },
   "scripts": {
     "setup": "node server/cli/setup.js",
