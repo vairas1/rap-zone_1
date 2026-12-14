@@ -1,9 +1,9 @@
-import Database from 'better-sqlite3';
 import fs from 'node:fs';
 import path from 'node:path';
 import config, { ensureDirs } from '../config.js';
 
 let dbInstance = null;
+let NativeDatabase = null;
 
 // Vercel لا يضمن تشغيل native better-sqlite3 داخل كل Function.
 // sql.js يحافظ على نفس واجهة prepare المستخدمة في المشروع أثناء التشغيل المؤقت.
@@ -14,6 +14,8 @@ if (process.env.VERCEL) {
   wasmSql = await initSqlJs({
     locateFile: (file) => path.join(config.root, 'node_modules/sql.js/dist', file),
   });
+} else {
+  NativeDatabase = (await import('better-sqlite3')).default;
 }
 
 function makeSqlJsAdapter(db) {
@@ -74,7 +76,7 @@ export function getDb() {
     return dbInstance;
   }
 
-  const db = new Database(config.dbFile);
+  const db = new NativeDatabase(config.dbFile);
   db.pragma('journal_mode = WAL');
   db.pragma('synchronous = NORMAL');
   db.pragma('foreign_keys = ON');
