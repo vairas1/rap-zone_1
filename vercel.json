@@ -1,5 +1,13 @@
 {
   "version": 2,
+  "functions": {
+    "api/index.js": {
+      "includeFiles": [
+        "server/db/schema.sql",
+        "node_modules/better-sqlite3/**"
+      ]
+    }
+  },
   "rewrites": [
     {
       "source": "/api/:path*",
