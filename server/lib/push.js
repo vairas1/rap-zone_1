@@ -1,11 +1,10 @@
-import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import config from '../config.js';
 import getDb from '../db/index.js';
 
-const require = createRequire(import.meta.url);
-const webpush = require('web-push');
+const webpushModule = await import('web-push');
+const webpush = webpushModule.default || webpushModule;
 
 let keys;
 function getKeys() {
