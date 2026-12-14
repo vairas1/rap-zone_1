@@ -8,7 +8,8 @@
   <style>
     .upload-card{max-width:760px;margin:2rem auto;background:var(--color-surface);border:1px solid var(--color-border);border-radius:22px;padding:2rem}
     .tabs{display:flex;gap:.6rem;margin-bottom:1.5rem}.tabs button{border:1px solid var(--color-border);background:#211C33;color:#fff;padding:.7rem 1.2rem;border-radius:999px;cursor:pointer}.tabs .active{background:var(--color-primary)}
-    .upload-form{display:none}.upload-form.active{display:block}.field{margin-bottom:1rem}.field label{display:block;margin-bottom:.4rem;color:var(--color-text-secondary);font-weight:700}.field input,.field textarea,.field select{width:100%;padding:.8rem;background:#211C33;border:1px solid var(--color-border);border-radius:12px;color:#fff;font:inherit}.save{background:linear-gradient(135deg,#8B5CF6,#7C3AED);border:0;border-radius:999px;color:#fff;padding:.8rem 1.7rem;font-weight:800;cursor:pointer}
+     .upload-form{display:none}.upload-form.active{display:block}.field{margin-bottom:1rem}.field label{display:block;margin-bottom:.4rem;color:var(--color-text-secondary);font-weight:700}.field input,.field textarea,.field select{width:100%;padding:.8rem;background:#211C33;border:1px solid var(--color-border);border-radius:12px;color:#fff;font:inherit}.save{background:linear-gradient(135deg,#8B5CF6,#7C3AED);border:0;border-radius:999px;color:#fff;padding:.8rem 1.7rem;font-weight:800;cursor:pointer}
+     .upload-progress{margin-top:1rem;padding:1rem;background:#211C33;border:1px solid var(--color-border);border-radius:14px}.progress-track{height:10px;background:#0f0b1b;border-radius:999px;overflow:hidden}.progress-bar{height:100%;width:0;background:linear-gradient(90deg,#8B5CF6,#22D3EE);transition:width .15s}.progress-text{display:flex;justify-content:space-between;margin-bottom:.5rem;color:var(--color-text-secondary);font-size:.85rem}
   </style>
 </head>
 <body>
@@ -32,8 +33,12 @@
       <div class="field"><label>صورة مصغرة (اختياري)</label><input id="videoThumb" type="file" accept="image/*"></div>
       <div class="field"><label>الوصف</label><textarea id="videoDescription" rows="3"></textarea></div>
       <button class="save">رفع ونشر الفيديو</button>
-    </form>
-    <p id="message" style="margin-top:1rem"></p>
+     </form>
+     <p id="message" style="margin-top:1rem"></p>
+     <div id="uploadProgress" class="upload-progress" hidden>
+       <div class="progress-text"><span id="progressLabel">جاري رفع الملف...</span><strong id="progressPercent">0%</strong></div>
+       <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+     </div>
   </div></div></main>
   <script type="module">
     const message=document.getElementById('message');
@@ -43,11 +48,12 @@
       if(!response.ok||!result.success) throw new Error(result.error?.message||'تعذر تنفيذ العملية');
       return result.data;
     }
-    async function upload(field,file){const form=new FormData();form.append(field,file);const data=await jsonFetch('/api/uploads/media',{method:'POST',body:form});return data.items[0].id;}
+     const progressBox=document.getElementById('uploadProgress'),progressBar=document.getElementById('progressBar'),progressPercent=document.getElementById('progressPercent'),progressLabel=document.getElementById('progressLabel');
+     function upload(field,file,label){return new Promise((resolve,reject)=>{const form=new FormData();form.append(field,file);const xhr=new XMLHttpRequest();xhr.open('POST','/api/uploads/media');xhr.withCredentials=true;xhr.upload.onprogress=(event)=>{if(!event.lengthComputable)return;const percent=Math.round(event.loaded/event.total*100);progressBox.hidden=false;progressBar.style.width=percent+'%';progressPercent.textContent=percent+'%';progressLabel.textContent=label||'جاري رفع الملف...'};xhr.onload=()=>{try{const result=JSON.parse(xhr.responseText||'{}');if(xhr.status===401){location.replace('/login.html?redirect=/upload.html');return}if(xhr.status<200||xhr.status>=300||!result.success)throw new Error(result.error?.message||'تعذر رفع الملف');progressBar.style.width='100%';progressPercent.textContent='100%';resolve(result.data.items[0].id)}catch(error){reject(error)}};xhr.onerror=()=>reject(new Error('انقطع الاتصال أثناء رفع الملف'));xhr.send(form)})}
     document.querySelectorAll('[data-tab]').forEach(tab=>tab.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===tab));document.querySelectorAll('.upload-form').forEach(x=>x.classList.toggle('active',x.id===tab.dataset.tab+'Form'));});
     async function init(){const data=await jsonFetch('/api/auth/me');if(!data.user){location.replace('/login.html?redirect=/upload.html');}}
     init().catch(()=>location.replace('/login.html?redirect=/upload.html'));
-    document.getElementById('trackForm').onsubmit=async(e)=>{e.preventDefault();try{const audio=await upload('audio',audioFile.files[0]);const cover=trackCover.files[0]?await upload('cover',trackCover.files[0]):null;const data=await jsonFetch('/api/tracks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:trackTitle.value,genre:trackGenre.value,description:trackDescription.value,audioMediaId:audio,coverMediaId:cover})});message.textContent='تم نشر التراك بنجاح';e.target.reset();}catch(err){message.textContent=err.message;}};
+     document.getElementById('trackForm').onsubmit=async(e)=>{e.preventDefault();const button=e.target.querySelector('.save');button.disabled=true;try{const audio=await upload('audio',audioFile.files[0],'جاري رفع الملف الصوتي...');const cover=trackCover.files[0]?await upload('cover',trackCover.files[0],'جاري رفع الغلاف...'):null;await jsonFetch('/api/tracks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:trackTitle.value,genre:trackGenre.value,description:trackDescription.value,audioMediaId:audio,coverMediaId:cover})});message.textContent='تم رفع ونشر التراك بنجاح، وسيظهر الآن في الموقع 🎵';progressLabel.textContent='اكتمل رفع التراك';progressBar.style.width='100%';progressPercent.textContent='100%';e.target.reset();}catch(err){message.textContent=err.message;}finally{button.disabled=false;}};
     document.getElementById('videoForm').onsubmit=async(e)=>{e.preventDefault();try{const video=videoFile.files[0]?await upload('video',videoFile.files[0]):null;const thumb=videoThumb.files[0]?await upload('thumb',videoThumb.files[0]):null;await jsonFetch('/api/videos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:videoTitle.value,kind:videoKind.value,externalUrl:youtubeUrl.value,videoMediaId:video,thumbMediaId:thumb,description:videoDescription.value})});message.textContent='تم نشر الفيديو بنجاح';e.target.reset();}catch(err){message.textContent=err.message;}};
   </script>
 </body>
