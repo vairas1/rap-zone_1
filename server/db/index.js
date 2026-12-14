@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import bcrypt from 'bcryptjs';
 import config, { ensureDirs } from '../config.js';
 
 let dbInstance = null;
@@ -190,6 +191,34 @@ function bootstrapRolesAndPermissions(db) {
   });
 
   transaction();
+  ensureConfiguredOwner(db);
+}
+
+function ensureConfiguredOwner(db) {
+  const email = String(process.env.OWNER_EMAIL || '').trim().toLowerCase();
+  const password = String(process.env.OWNER_PASSWORD || '');
+  if (!email || !password) return;
+
+  const handle = String(process.env.OWNER_HANDLE || 'rapzone_owner').trim().toLowerCase();
+  const displayName = String(process.env.OWNER_DISPLAY_NAME || 'Rap Zone Owner').trim();
+  const passwordHash = bcrypt.hashSync(password, config.password.bcryptCost);
+  const existing = db.prepare(`SELECT id FROM users WHERE email = ?`).get(email);
+
+  if (existing) {
+    db.prepare(`
+      UPDATE users
+      SET password_hash = ?, role_id = 5, status = 'active', updated_at = datetime('now')
+      WHERE id = ?
+    `).run(passwordHash, existing.id);
+    return;
+  }
+
+  const handleExists = db.prepare(`SELECT id FROM users WHERE handle = ?`).get(handle);
+  if (handleExists) return;
+  db.prepare(`
+    INSERT INTO users (email, password_hash, handle, display_name, role_id, status, is_artist)
+    VALUES (?, ?, ?, ?, 5, 'active', 0)
+  `).run(email, passwordHash, handle, displayName);
 }
 
 export function closeDb() {
