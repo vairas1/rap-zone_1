@@ -1,5 +1,6 @@
 {
   "version": 2,
+  "name": "rap-zone",
   "functions": {
     "api/index.js": {
       "includeFiles": [
