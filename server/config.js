@@ -36,6 +36,13 @@ const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
 /** سرّ ثابت للتوقيع يُنشأ تلقائيًا ويُحفظ في data/.secret عند أول تشغيل */
 function loadSecret() {
   if (process.env.APP_SECRET) return process.env.APP_SECRET;
+  // لا يملك Vercel ملفًا دائمًا بين الـ Functions؛ استخدم قيمة ثابتة مؤقتة
+  // حتى لا تفقد جلسة المستخدم عند الانتقال بين الصفحات.
+  if (process.env.VERCEL) {
+    return crypto.createHash('sha256')
+      .update(`rap-zone:${process.env.OWNER_PASSWORD || 'set-a-real-app-secret'}`)
+      .digest('hex');
+  }
   const file = path.join(DATA_DIR, '.secret');
   try {
     if (fs.existsSync(file)) return fs.readFileSync(file, 'utf8').trim();
