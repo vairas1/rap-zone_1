@@ -5,9 +5,74 @@ import config, { ensureDirs } from '../config.js';
 
 let dbInstance = null;
 
+// Vercel لا يضمن تشغيل native better-sqlite3 داخل كل Function.
+// sql.js يحافظ على نفس واجهة prepare المستخدمة في المشروع أثناء التشغيل المؤقت.
+let wasmDb = null;
+let wasmSql = null;
+if (process.env.VERCEL) {
+  const initSqlJs = (await import('sql.js')).default;
+  wasmSql = await initSqlJs({
+    locateFile: (file) => path.join(config.root, 'node_modules/sql.js/dist', file),
+  });
+}
+
+function makeSqlJsAdapter(db) {
+  const paramsOf = (args) => args.length === 1 && Array.isArray(args[0]) ? args[0] : args;
+  const statement = (sql) => ({
+    get(...args) {
+      const stmt = db.prepare(sql);
+      try {
+        stmt.bind(paramsOf(args));
+        return stmt.step() ? stmt.getAsObject() : undefined;
+      } finally { stmt.free(); }
+    },
+    all(...args) {
+      const stmt = db.prepare(sql);
+      const rows = [];
+      try {
+        stmt.bind(paramsOf(args));
+        while (stmt.step()) rows.push(stmt.getAsObject());
+        return rows;
+      } finally { stmt.free(); }
+    },
+    run(...args) {
+      db.run(sql, paramsOf(args));
+      const changes = db.exec('SELECT changes() AS changes')[0]?.values[0]?.[0] || 0;
+      const lastInsertRowid = db.exec('SELECT last_insert_rowid() AS id')[0]?.values[0]?.[0] || 0;
+      return { changes, lastInsertRowid };
+    },
+  });
+  return {
+    prepare: statement,
+    exec: (sql) => db.exec(sql),
+    pragma: () => {},
+    transaction: (fn) => (...args) => {
+      db.exec('BEGIN');
+      try {
+        const result = fn(...args);
+        db.exec('COMMIT');
+        return result;
+      } catch (error) {
+        try { db.exec('ROLLBACK'); } catch {}
+        throw error;
+      }
+    },
+    close: () => db.close(),
+  };
+}
+
 export function getDb() {
   if (dbInstance) return dbInstance;
   ensureDirs();
+
+  if (wasmSql) {
+    wasmDb = new wasmSql.Database();
+    const schemaPath = path.join(config.root, 'server', 'db', 'schema.sql');
+    wasmDb.exec(fs.readFileSync(schemaPath, 'utf8'));
+    dbInstance = makeSqlJsAdapter(wasmDb);
+    bootstrapRolesAndPermissions(dbInstance);
+    return dbInstance;
+  }
 
   const db = new Database(config.dbFile);
   db.pragma('journal_mode = WAL');
