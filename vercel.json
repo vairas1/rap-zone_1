@@ -3,7 +3,7 @@
   "name": "rap-zone",
   "functions": {
     "api/index.js": {
-      "includeFiles": "server/db/schema.sql"
+      "includeFiles": "**/*"
     }
   },
   "rewrites": [
