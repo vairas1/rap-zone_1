@@ -192,6 +192,7 @@ function bootstrapRolesAndPermissions(db) {
 
   transaction();
   ensureConfiguredOwner(db);
+  ensureDemoArtist(db);
 }
 
 function ensureConfiguredOwner(db) {
@@ -219,6 +220,25 @@ function ensureConfiguredOwner(db) {
     INSERT INTO users (email, password_hash, handle, display_name, role_id, status, is_artist)
     VALUES (?, ?, ?, ?, 5, 'active', 0)
   `).run(email, passwordHash, handle, displayName);
+}
+
+function ensureDemoArtist(db) {
+  let artist = db.prepare(`SELECT id FROM users WHERE handle = 'mc-joker'`).get();
+  if (!artist) {
+    const result = db.prepare(`
+      INSERT INTO users (email, password_hash, handle, display_name, role_id, status, is_artist)
+      VALUES ('mc-joker@rapzone.local', NULL, 'mc-joker', 'MC Joker', 2, 'active', 1)
+    `).run();
+    artist = { id: result.lastInsertRowid };
+  }
+  const profile = db.prepare(`SELECT id FROM artist_profiles WHERE user_id = ?`).get(artist.id);
+  if (!profile) {
+    db.prepare(`
+      INSERT INTO artist_profiles
+        (user_id, stage_name, slug, tagline, about, verified, featured, visibility)
+      VALUES (?, 'MC Joker', 'mc-joker', 'فنان راب من Rap Zone', 'فنان راب ومنتج موسيقي', 1, 1, 'public')
+    `).run(artist.id);
+  }
 }
 
 export function closeDb() {
