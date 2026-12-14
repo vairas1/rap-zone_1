@@ -3,11 +3,7 @@
   "name": "rap-zone",
   "functions": {
     "api/index.js": {
-      "includeFiles": [
-        "server/db/schema.sql",
-        "node_modules/better-sqlite3/**",
-        "node_modules/sql.js/dist/**"
-      ]
+      "includeFiles": "server/db/schema.sql"
     }
   },
   "rewrites": [
