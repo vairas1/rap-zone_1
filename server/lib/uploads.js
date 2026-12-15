@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import sharp from 'sharp';
 import config, { ensureDirs } from '../config.js';
 import getDb from '../db/index.js';
+import { v2 as cloudinary } from 'cloudinary';
 import { ValidationError, AppError } from './errors.js';
 
 ensureDirs();
@@ -78,8 +79,27 @@ export async function registerMediaFile(file, ownerId, kindOverride = null) {
     else kind = 'document';
   }
 
-  // حساب المسار النسبي
-  const relativePath = path.relative(config.uploadDir, file.path).replace(/\\/g, '/');
+  let relativePath = path.relative(config.uploadDir, file.path).replace(/\\/g, '/');
+  let storage = 'local';
+
+  // عند إعداد Cloudinary، يتم رفع الملف سحابيًا حتى يبقى متاحًا بعد إعادة نشر Vercel.
+  if (process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET) {
+    cloudinary.config({
+      cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+      api_key: process.env.CLOUDINARY_API_KEY,
+      api_secret: process.env.CLOUDINARY_API_SECRET,
+      secure: true,
+    });
+    const uploaded = await cloudinary.uploader.upload(file.path, {
+      resource_type: kind === 'video' ? 'video' : kind === 'audio' ? 'video' : 'image',
+      folder: `rap-zone/${kind}s`,
+      use_filename: true,
+      unique_filename: true,
+    });
+    relativePath = uploaded.secure_url;
+    storage = 'cloudinary';
+    try { fs.unlinkSync(file.path); } catch {}
+  }
   
   let width = null;
   let height = null;
@@ -106,14 +126,14 @@ export async function registerMediaFile(file, ownerId, kindOverride = null) {
 
   const res = db.prepare(`
     INSERT INTO media (owner_id, kind, storage, path, original_name, mime, bytes, width, height, status)
-    VALUES (?, ?, 'local', ?, ?, ?, ?, ?, ?, 'ready')
-  `).run(ownerId, kind, relativePath, file.originalname, file.mimetype, file.size, width, height);
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'ready')
+  `).run(ownerId, kind, storage, relativePath, file.originalname, file.mimetype, file.size, width, height);
 
   return {
     id: res.lastInsertRowid,
     kind,
     path: relativePath,
-    url: '/uploads/' + relativePath,
+    url: /^https?:\/\//i.test(relativePath) ? relativePath : '/uploads/' + relativePath,
     originalName: file.originalname,
     bytes: file.size,
     mime: file.mimetype,

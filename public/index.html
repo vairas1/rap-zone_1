@@ -204,7 +204,7 @@
         { title: 'Hip Hop World Promo', thumbUrl: '/assets/cover-hiphop.svg', artist: 'MC Joker', views: 8700 },
       ];
       document.getElementById('latestVideos').innerHTML = demoVideos.map(v => `
-        <div class="track-card" onclick="location.href='/track.html'">
+        <div class="track-card" onclick="location.href='/track.html?id=${t.id}'">
           <img src="${v.thumbUrl}" alt="">
           <button class="play-fab"><i class="fas fa-play"></i></button>
           <div class="info">
@@ -215,7 +215,7 @@
       `).join('');
 
       document.getElementById('latestTracks').innerHTML = latest.map(t => `
-        <div class="track-card" onclick="location.href='/track.html'">
+        <div class="track-card" onclick="location.href='/track.html?id=${t.id}'">
           <img src="${t.coverUrl || '/assets/placeholder.svg'}" alt="">
           <button class="play-fab"><i class="fas fa-play"></i></button>
           <div class="info">
@@ -226,7 +226,7 @@
       `).join('');
 
       document.getElementById('topTracksList').innerHTML = topTracks.map((t, i) => `
-        <div class="top-item" onclick="location.href='/track.html'">
+        <div class="top-item" onclick="location.href='/track.html?id=${t.id}'">
           <span class="rank">${i+1}</span>
           <img src="${t.coverUrl || '/assets/placeholder.svg'}" alt="">
           <div>

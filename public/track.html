@@ -362,6 +362,7 @@
               <div class="video-bigplay" id="bigPlay">
                 <i class="fas fa-play"></i>
               </div>
+              <audio id="trackAudio" preload="metadata"></audio>
             </div>
 
             <div class="player-controls">
@@ -500,42 +501,54 @@
   </main>
 
   <script type="module">
-    // Toggle play
-    let playing = false;
+    const trackId = Number(new URLSearchParams(window.location.search).get('id') || new URLSearchParams(window.location.search).get('track') || 1);
+    const audio = document.getElementById('trackAudio');
     const bigPlay = document.getElementById('bigPlay');
     const playToggle = document.getElementById('playToggle');
     const pcFill = document.getElementById('pcFill');
     const curTime = document.getElementById('curTime');
-    let progress = 34;
 
-    function togglePlay() {
-      playing = !playing;
-      playToggle.innerHTML = playing ? '<i class="fas fa-pause"></i>' : '<i class="fas fa-play"></i>';
-      bigPlay.style.opacity = playing ? 0 : 1;
-      if (playing) {
-        progress = 0;
-        const tick = setInterval(() => {
-          progress = Math.min(100, progress + 0.4);
-          pcFill.style.width = progress + '%';
-          const secs = Math.floor(progress / 100 * 230);
-          curTime.textContent = Math.floor(secs/60) + ':' + String(secs%60).padStart(2,'0');
-          if (progress >= 100) clearInterval(tick);
-        }, 100);
+    async function togglePlay() {
+      if (!audio.src) return;
+      if (audio.paused) {
+        await audio.play();
+      } else {
+        audio.pause();
       }
     }
     bigPlay.addEventListener('click', togglePlay);
     playToggle.addEventListener('click', togglePlay);
 
+    audio.addEventListener('play', () => {
+      playToggle.innerHTML = '<i class="fas fa-pause"></i>';
+      bigPlay.style.opacity = 0;
+      fetch(`/api/tracks/${trackId}/play`, { method:'POST', credentials:'include' }).catch(() => {});
+    });
+    audio.addEventListener('pause', () => {
+      playToggle.innerHTML = '<i class="fas fa-play"></i>';
+      bigPlay.style.opacity = 1;
+    });
+    audio.addEventListener('timeupdate', () => {
+      if (!Number.isFinite(audio.duration)) return;
+      const percent = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+      pcFill.style.width = percent + '%';
+      curTime.textContent = Math.floor(audio.currentTime / 60) + ':' + String(Math.floor(audio.currentTime % 60)).padStart(2,'0');
+    });
+    audio.addEventListener('loadedmetadata', () => {
+      const seconds = Math.floor(audio.duration || 0);
+      document.querySelectorAll('.pc-time')[1].textContent = Math.floor(seconds/60) + ':' + String(seconds%60).padStart(2,'0');
+    });
+
     document.getElementById('pcBar').addEventListener('click', (e) => {
+      if (!Number.isFinite(audio.duration)) return;
       const rect = e.currentTarget.getBoundingClientRect();
-      const x = rect.right - e.clientX;
-      progress = Math.max(0, Math.min(100, x / rect.width * 100));
-      pcFill.style.width = progress + '%';
+      const fromRight = rect.right - e.clientX;
+      const percent = Math.max(0, Math.min(100, (rect.width - fromRight) / rect.width * 100));
+      audio.currentTime = audio.duration * percent / 100;
     });
 
     // Like toggle
     const likeBtn = document.getElementById('likeBtn');
-    const trackId = Number(new URLSearchParams(window.location.search).get('id') || 1);
     likeBtn.addEventListener('click', async () => {
       try {
         const response = await fetch(`/api/tracks/${trackId}/like`, {
@@ -562,6 +575,31 @@
       return String(value ?? '').replace(/[&<>"']/g, (char) => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
       }[char]));
+    }
+
+    async function loadTrack() {
+      try {
+        const response = await fetch('/api/tracks/' + encodeURIComponent(trackId), { credentials:'include', cache:'no-store' });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.error?.message || 'التراك غير موجود');
+        const track = result.data.track;
+        document.title = `${track.title} — Rap Zone`;
+        document.querySelector('.meta-title h1').textContent = track.title;
+        document.querySelector('.video-screen > img').src = track.coverUrl || '/assets/placeholder.svg';
+        document.querySelector('.video-screen > img').alt = track.title;
+        if (track.audioUrl) audio.src = track.audioUrl;
+        const artist = track.artist || {};
+        document.querySelector('.meta-artist .an').innerHTML = escapeHtml(artist.stageName || 'فنان Rap Zone') + ' <i class="fas fa-check" style="color:#38BDF8;font-size:.8rem"></i>';
+        document.querySelector('.meta-artist .av').textContent = '@' + (artist.handle || 'member');
+        document.querySelector('.meta-artist-link').href = artist.slug ? `/artist.html?slug=${encodeURIComponent(artist.slug)}` : '/profile.html';
+        document.querySelector('.meta-stats').innerHTML = `<span><i class="fas fa-headphones"></i> ${track.playCount || 0} استماع</span><span><i class="fas fa-calendar"></i> تاريخ الإصدار: ${track.createdAt ? new Date(track.createdAt).toLocaleDateString('ar-EG') : 'الآن'}</span>`;
+        likeBtn.querySelector('i').className = track.isLiked ? 'fas fa-heart' : 'far fa-heart';
+        likeBtn.lastChild.textContent = ` ${track.likeCount || 0} أعجاب`;
+        const download = document.querySelector('.meta-actions .act-btn:last-child');
+        if (download && track.audioUrl) download.onclick = () => { const a=document.createElement('a'); a.href=track.audioUrl; a.download=''; a.click(); };
+      } catch (error) {
+        document.querySelector('.meta-title h1').textContent = error.message;
+      }
     }
 
     function commentMarkup(comment) {
@@ -668,6 +706,7 @@
       if (result.success) button.lastChild.textContent = ` ${result.data.count}`;
     });
 
+    loadTrack();
     loadComments();
 
     document.getElementById('reportBtn').addEventListener('click', () => {
