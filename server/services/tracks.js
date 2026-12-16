@@ -17,21 +17,30 @@ export function getTrackBySlugOrId(identifier) {
 
 export function getTrackFullDetails(trackId, currentUserId = null) {
   const db = getDb();
-  const row = db.prepare(`
-    SELECT t.*,
-           ap.stage_name, ap.slug as artist_slug, ap.user_id as artist_user_id,
-           u.handle as artist_handle,
-           ma.path as audio_path, ma.mime as audio_mime, ma.bytes as audio_bytes, ma.duration as audio_duration,
-           mc.path as cover_path
-    FROM tracks t
-    JOIN artist_profiles ap ON t.artist_id = ap.user_id
-    JOIN users u ON ap.user_id = u.id
-    JOIN media ma ON t.audio_media_id = ma.id
-    LEFT JOIN media mc ON t.cover_media_id = mc.id
-    WHERE t.id = ?
-  `).get(trackId);
+  const track = db.prepare(`SELECT * FROM tracks WHERE id = ? OR slug = ?`).get(trackId, String(trackId));
+  if (!track) return null;
 
-  if (!row) return null;
+  const artist = db.prepare(`
+    SELECT ap.*, u.handle as artist_handle
+    FROM artist_profiles ap
+    JOIN users u ON u.id = ap.user_id
+    WHERE ap.user_id = ?
+  `).get(track.artist_id);
+  const audio = db.prepare(`SELECT * FROM media WHERE id = ?`).get(track.audio_media_id);
+  const cover = track.cover_media_id ? db.prepare(`SELECT * FROM media WHERE id = ?`).get(track.cover_media_id) : null;
+  const row = {
+    ...track,
+    stage_name: artist?.stage_name || 'فنان Rap Zone',
+    slug: track.slug,
+    artist_slug: artist?.slug || null,
+    artist_user_id: track.artist_id,
+    artist_handle: artist?.artist_handle || 'member',
+    audio_path: audio?.path || null,
+    audio_mime: audio?.mime || null,
+    audio_bytes: audio?.bytes || null,
+    audio_duration: audio?.duration || null,
+    cover_path: cover?.path || null,
+  };
 
   let isLiked = false;
   let isBookmarked = false;

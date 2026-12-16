@@ -26,9 +26,15 @@ router.get('/', async (req, res, next) => {
       search: req.query.q,
       genre: req.query.genre,
     };
-    const list = isCloudinaryTracksEnabled()
-      ? await listCloudinaryTracks({ artistId: options.artistId, limit: options.limit, search: options.search })
-      : listTracks(options);
+    let list = listTracks(options);
+    if (isCloudinaryTracksEnabled()) {
+      try {
+        const cloudTracks = await listCloudinaryTracks({ artistId: options.artistId, limit: options.limit, search: options.search });
+        const byId = new Map();
+        for (const track of [...cloudTracks, ...list]) byId.set(String(track.id), track);
+        list = [...byId.values()].sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()).slice(0, options.limit);
+      } catch (err) { console.error('Cloudinary track list fallback:', err.message); }
+    }
     res.json({ success: true, data: { items: list, total: list.length } });
   } catch (err) { next(err); }
 });
@@ -36,14 +42,14 @@ router.get('/', async (req, res, next) => {
 /** GET /api/tracks/:idOrSlug — تفاصيل تراك */
 router.get('/:idOrSlug', async (req, res, next) => {
   try {
-    const track = isCloudinaryTracksEnabled()
-      ? await getCloudinaryTrack(req.params.idOrSlug)
-      : getTrackBySlugOrId(req.params.idOrSlug, req.user?.id);
+    let track = null;
+    if (isCloudinaryTracksEnabled()) {
+      try { track = await getCloudinaryTrack(req.params.idOrSlug); } catch (err) { if (err.statusCode !== 404) throw err; }
+    }
+    if (!track) track = getTrackBySlugOrId(req.params.idOrSlug, req.user?.id);
+    if (!track) return res.status(404).json({ success:false, error:{code:'NOT_FOUND', message:'التراك غير موجود'} });
     res.json({ success: true, data: { track } });
-  } catch (err) {
-    if (err.statusCode === 404) return res.status(404).json({ success:false, error:{code:'NOT_FOUND', message:err.message} });
-    next(err);
-  }
+  } catch (err) { next(err); }
 });
 
 /** POST /api/tracks — إنشاء تراك */
