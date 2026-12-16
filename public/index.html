@@ -95,7 +95,7 @@
         <!-- Latest Releases -->
         <div class="sec-head">
           <i class="fas fa-wave-square icon"></i>
-          <h2>أحدث الإصدارات</h2>
+          <h2>أحدث التراكات</h2>
           <span class="link" onclick="location.href='/tracks.html'">عرض الكل</span>
         </div>
         <div class="grid grid-3" id="latestTracks"></div>
@@ -204,7 +204,7 @@
         { title: 'Hip Hop World Promo', thumbUrl: '/assets/cover-hiphop.svg', artist: 'MC Joker', views: 8700 },
       ];
       document.getElementById('latestVideos').innerHTML = demoVideos.map(v => `
-        <div class="track-card" onclick="location.href='/track.html?id=${t.id}'">
+        <div class="track-card" onclick="location.href='/videos.html'">
           <img src="${v.thumbUrl}" alt="">
           <button class="play-fab"><i class="fas fa-play"></i></button>
           <div class="info">

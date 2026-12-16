@@ -10,6 +10,7 @@ import { writeLimiter } from '../middleware/rateLimit.js';
 import { ValidationError, NotFoundError, ForbiddenError } from '../lib/errors.js';
 import getDb from '../db/index.js';
 import { isStaff } from '../lib/permissions.js';
+import { v2 as cloudinary } from 'cloudinary';
 
 ensureDirs();
 const router = Router();
@@ -60,6 +61,21 @@ function isFieldAllowed(fieldName) {
   return allowedImageFields.has(fieldName) || allowedAudioFields.has(fieldName) ||
     ['video', 'videos', 'media'].includes(fieldName) || fieldName.startsWith('image');
 }
+
+router.get('/cloudinary-signature', requireAuth, (req, res, next) => {
+  try {
+    const { CLOUDINARY_CLOUD_NAME: cloudName, CLOUDINARY_API_KEY: apiKey, CLOUDINARY_API_SECRET: apiSecret } = process.env;
+    if (!cloudName || !apiKey || !apiSecret) return res.json({ success:true, data:{ enabled:false } });
+    const kind = req.query.kind === 'image' ? 'image' : req.query.kind === 'video' ? 'video' : 'audio';
+    const resourceType = kind === 'image' ? 'image' : 'video';
+    const folder = `rap-zone/${kind}s`;
+    const publicId = `${req.user.id}_${Date.now()}_${crypto.randomBytes(6).toString('hex')}`;
+    const timestamp = Math.floor(Date.now() / 1000);
+    const params = { folder, public_id: publicId, timestamp };
+    const signature = cloudinary.utils.api_sign_request(params, apiSecret);
+    res.json({ success:true, data:{ enabled:true, cloudName, apiKey, resourceType, params, signature } });
+  } catch (err) { next(err); }
+});
 
 /** POST /api/uploads/media — يرفع ملفًا واحدًا或多个 */
 router.post('/media', requireAuth, writeLimiter, (req, res, next) => {

@@ -11,33 +11,47 @@ import { sanitizeText } from '../lib/security.js';
 import { NotFoundError, ForbiddenError, ValidationError } from '../lib/errors.js';
 import getDb from '../db/index.js';
 import { notifyStaffPush } from '../lib/push.js';
+import { createCloudinaryTrack, getCloudinaryTrack, isCloudinaryTracksEnabled, listCloudinaryTracks } from '../services/cloudinaryTracks.js';
 
 const router = Router();
 
 /** GET /api/tracks — قائمة التراكات */
-router.get('/', (req, res) => {
-  const list = listTracks({
-    limit: Number(req.query.limit) || 24,
-    offset: Number(req.query.offset) || 0,
-    artistId: req.query.artistId,
-    sort: req.query.sort,
-    search: req.query.q,
-    genre: req.query.genre,
-  });
-  res.json({ success: true, data: { items: list, total: list.length } });
+router.get('/', async (req, res, next) => {
+  try {
+    const options = {
+      limit: Number(req.query.limit) || 24,
+      offset: Number(req.query.offset) || 0,
+      artistId: req.query.artistId,
+      sort: req.query.sort,
+      search: req.query.q,
+      genre: req.query.genre,
+    };
+    const list = isCloudinaryTracksEnabled()
+      ? await listCloudinaryTracks({ artistId: options.artistId, limit: options.limit, search: options.search })
+      : listTracks(options);
+    res.json({ success: true, data: { items: list, total: list.length } });
+  } catch (err) { next(err); }
 });
 
 /** GET /api/tracks/:idOrSlug — تفاصيل تراك */
-router.get('/:idOrSlug', (req, res) => {
-  const track = getTrackBySlugOrId(req.params.idOrSlug, req.user?.id);
-  if (!track) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'التراك غير موجود' } });
-  res.json({ success: true, data: { track } });
+router.get('/:idOrSlug', async (req, res, next) => {
+  try {
+    const track = isCloudinaryTracksEnabled()
+      ? await getCloudinaryTrack(req.params.idOrSlug)
+      : getTrackBySlugOrId(req.params.idOrSlug, req.user?.id);
+    res.json({ success: true, data: { track } });
+  } catch (err) {
+    if (err.statusCode === 404) return res.status(404).json({ success:false, error:{code:'NOT_FOUND', message:err.message} });
+    next(err);
+  }
 });
 
 /** POST /api/tracks — إنشاء تراك */
-router.post('/', requireAuth, writeLimiter, (req, res, next) => {
+router.post('/', requireAuth, writeLimiter, async (req, res, next) => {
   try {
-    const track = createTrack(req.user.id, req.body);
+    const track = isCloudinaryTracksEnabled() && req.body?.audioUrl
+      ? await createCloudinaryTrack(req.user, req.body)
+      : createTrack(req.user.id, req.body);
     logAudit(req, 'track.create', 'track', track.id);
     notifyStaffPush({
       title: 'تراك جديد على Rap Zone',
