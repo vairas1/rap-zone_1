@@ -509,11 +509,18 @@
     const curTime = document.getElementById('curTime');
 
     async function togglePlay() {
-      if (!audio.src) return;
-      if (audio.paused) {
-        await audio.play();
-      } else {
-        audio.pause();
+      if (!audio.src) {
+        alert('ملف الصوت غير متاح لهذا التراك بعد. أعد رفع التراك بعد اكتمال ربط Cloudinary.');
+        return;
+      }
+      try {
+        if (audio.paused) {
+          await audio.play();
+        } else {
+          audio.pause();
+        }
+      } catch (error) {
+        alert('تعذر تشغيل الملف الصوتي. تأكد أن رابط Cloudinary يعمل وأن المتصفح يسمح بتشغيل الصوت.');
       }
     }
     bigPlay.addEventListener('click', togglePlay);
@@ -533,6 +540,15 @@
       const percent = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
       pcFill.style.width = percent + '%';
       curTime.textContent = Math.floor(audio.currentTime / 60) + ':' + String(Math.floor(audio.currentTime % 60)).padStart(2,'0');
+    });
+    audio.addEventListener('error', () => {
+      if (audio.src) alert('تعذر تحميل ملف الصوت. تحقق أن رابط Cloudinary غير محمي وأن صيغة الملف مدعومة في المتصفح.');
+    });
+    audio.addEventListener('waiting', () => {
+      playToggle.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    });
+    audio.addEventListener('canplay', () => {
+      playToggle.innerHTML = audio.paused ? '<i class="fas fa-play"></i>' : '<i class="fas fa-pause"></i>';
     });
     audio.addEventListener('loadedmetadata', () => {
       const seconds = Math.floor(audio.duration || 0);
@@ -587,7 +603,11 @@
         document.querySelector('.meta-title h1').textContent = track.title;
         document.querySelector('.video-screen > img').src = track.coverUrl || '/assets/placeholder.svg';
         document.querySelector('.video-screen > img').alt = track.title;
-        if (track.audioUrl) audio.src = track.audioUrl;
+        if (track.audioUrl) {
+          audio.src = track.audioUrl;
+          audio.crossOrigin = 'anonymous';
+          audio.load();
+        }
         const artist = track.artist || {};
         document.querySelector('.meta-artist .an').innerHTML = escapeHtml(artist.stageName || 'فنان Rap Zone') + ' <i class="fas fa-check" style="color:#38BDF8;font-size:.8rem"></i>';
         document.querySelector('.meta-artist .av').textContent = '@' + (artist.handle || 'member');
