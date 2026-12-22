@@ -3,7 +3,8 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { v2 as cloudinary } from 'cloudinary';
-import { ValidationError, NotFoundError } from '../lib/errors.js';
+import { ValidationError, NotFoundError, ForbiddenError } from '../lib/errors.js';
+import { isStaff } from '../lib/permissions.js';
 
 const folder = 'rap-zone/track-records';
 const configured = () => Boolean(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET);
@@ -126,6 +127,20 @@ export async function createCloudinaryTrack(user, data) {
     createdAt: new Date().toISOString(),
   };
   await persistTrack(track);
+  return track;
+}
+
+export async function deleteCloudinaryTrack(trackId, user) {
+  const track = await getCloudinaryTrack(trackId).catch((err) => { if (err.statusCode === 404) return null; throw err; });
+  if (!track) throw new NotFoundError('التراك غير موجود');
+  const isOwner = track.artist?.userId != null && Number(track.artist.userId) === Number(user?.id);
+  if (!isOwner && !isStaff(user)) throw new ForbiddenError('لا تملك صلاحية حذف هذا التراك');
+
+  setupCloudinary();
+  const jobs = [cloudinary.api.destroy_asset(`${folder}/${track.id}.json`, { resource_type: 'raw' }).catch(() => {})];
+  if (track.audioPublicId) jobs.push(cloudinary.uploader.destroy(track.audioPublicId, { resource_type: 'video' }).catch(() => {}));
+  if (track.coverPublicId) jobs.push(cloudinary.uploader.destroy(track.coverPublicId, { resource_type: 'image' }).catch(() => {}));
+  await Promise.all(jobs);
   return track;
 }
 

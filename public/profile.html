@@ -300,9 +300,11 @@
           const tracks = tracksData.success ? (tracksData.data.items || []) : [];
           document.getElementById('profileTracks').innerHTML = tracks.length ? tracks.map(track => `
             <a class="profile-track" href="/track.html?id=${track.id}">
+              <button class="track-more-btn" data-track-id="${track.id}" title="خيارات التراك"><i class="fas fa-ellipsis-v"></i></button>
               <img src="${track.coverUrl || '/assets/placeholder.svg'}" alt="">
               <div><b>${String(track.title || 'تراك').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]))}</b><small><i class="fas fa-headphones"></i> ${track.playCount || 0} استماع</small></div>
             </a>`).join('') : '<p style="color:var(--color-text-muted)">لا توجد تراكات منشورة بعد.</p>';
+          if (typeof bindTrackMoreButtons === 'function') bindTrackMoreButtons(document.getElementById('profileTracks'), tracks);
         } catch (error) {
           console.error('تعذر تحميل تراكات البروفايل', error);
         }
@@ -394,6 +396,6 @@
 
     loadProfile();
   </script>
-<script src="/js/mobile-nav.js"></script>
+<script src="/js/track-more.js"></script>
 </body>
 </html>

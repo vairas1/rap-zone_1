@@ -233,6 +233,7 @@
 }
 .act-btn:hover { background: #2D2645; }
 .act-btn.heart i { color: #F472B6; }
+.act-btn.track-more-btn { width: 34px; height: 34px; min-width: 34px; padding: 0; border-radius: 50%; }
 
 /* --- Sidebar: Comments --- */
 .comments-card {
@@ -412,7 +413,8 @@
             <div class="meta-actions">
               <button class="act-btn heart" id="likeBtn"><i class="far fa-heart"></i> 1.2K أعجاب</button>
               <button class="act-btn"><i class="fas fa-share"></i> 6 مشاركة</button>
-              <button class="act-btn"><i class="fas fa-download"></i> تحميل</button>
+              <button class="act-btn" id="downloadBtn"><i class="fas fa-download"></i> تحميل</button>
+              <button class="act-btn track-more-btn" id="trackMoreBtn" data-track-id="" title="خيارات التراك"><i class="fas fa-ellipsis-v"></i></button>
             </div>
           </div>
         </div>
@@ -616,9 +618,14 @@
         document.querySelector('.meta-artist .av').textContent = '@' + (artist.handle || 'member');
         document.querySelector('.meta-artist-link').href = artist.slug ? `/artist.html?slug=${encodeURIComponent(artist.slug)}` : '/profile.html';
         document.querySelector('.meta-stats').innerHTML = `<span><i class="fas fa-headphones"></i> ${track.playCount || 0} استماع</span><span><i class="fas fa-calendar"></i> تاريخ الإصدار: ${track.createdAt ? new Date(track.createdAt).toLocaleDateString('ar-EG') : 'الآن'}</span>`;
+        const moreBtn = document.getElementById('trackMoreBtn');
+        if (moreBtn) {
+          moreBtn.dataset.trackId = track.id;
+          if (typeof window.bindTrackMoreButtons === 'function') window.bindTrackMoreButtons(document, [track]);
+        }
         likeBtn.querySelector('i').className = track.isLiked ? 'fas fa-heart' : 'far fa-heart';
         likeBtn.lastChild.textContent = ` ${track.likeCount || 0} أعجاب`;
-        const download = document.querySelector('.meta-actions .act-btn:last-child');
+        const download = document.getElementById('downloadBtn');
         if (download && track.audioUrl) download.onclick = () => { const a=document.createElement('a'); a.href=track.audioUrl; a.download=''; a.click(); };
       } catch (error) {
         document.querySelector('.meta-title h1').textContent = error.message;
@@ -730,12 +737,13 @@
     });
 
     loadTrack();
+    // زر 3 نقط متاح فقط لصاحب التراك أو الإدارة (يتفعّل بعد تحميل بيانات التراك)
     loadComments();
 
     document.getElementById('reportBtn').addEventListener('click', () => {
       alert('سيتم إرسال البلاغ لفريق الإدارة للمراجعة.');
     });
   </script>
-<script src="/js/mobile-nav.js"></script>
+<script src="/js/track-more.js"></script>
 </body>
 </html>

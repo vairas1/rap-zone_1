@@ -11,7 +11,7 @@ import { sanitizeText } from '../lib/security.js';
 import { NotFoundError, ForbiddenError, ValidationError } from '../lib/errors.js';
 import getDb from '../db/index.js';
 import { notifyStaffPush } from '../lib/push.js';
-import { createCloudinaryTrack, getCloudinaryTrack, isCloudinaryTracksEnabled, listCloudinaryTracks } from '../services/cloudinaryTracks.js';
+import { createCloudinaryTrack, getCloudinaryTrack, isCloudinaryTracksEnabled, listCloudinaryTracks, deleteCloudinaryTrack } from '../services/cloudinaryTracks.js';
 
 const router = Router();
 
@@ -100,15 +100,24 @@ router.patch('/:id', requireAuth, (req, res, next) => {
 });
 
 /** DELETE /api/tracks/:id — حذف تراك (صاحبه أو الإدارة) */
-router.delete('/:id', requireAuth, (req, res, next) => {
+router.delete('/:id', requireAuth, async (req, res, next) => {
   try {
     const db = getDb();
-    const row = db.prepare(`SELECT * FROM tracks WHERE id = ?`).get(Number(req.params.id));
-    if (!row) throw new NotFoundError('التراك غير موجود');
-    if (!canEditTrack(req.user, row)) throw new ForbiddenError('لا تملك صلاحية حذف هذا التراك');
-    db.prepare(`UPDATE tracks SET status = 'removed', updated_at = datetime('now') WHERE id = ?`).run(row.id);
-    logAudit(req, 'track.delete', 'track', row.id);
-    res.json({ success: true, data: { deleted: true } });
+    const row = Number(req.params.id) ? db.prepare(`SELECT * FROM tracks WHERE id = ?`).get(Number(req.params.id)) : null;
+    if (row) {
+      if (!canEditTrack(req.user, row)) throw new ForbiddenError('لا تملك صلاحية حذف هذا التراك');
+      db.prepare(`UPDATE tracks SET status = 'removed', updated_at = datetime('now') WHERE id = ?`).run(row.id);
+      logAudit(req, 'track.delete', 'track', row.id);
+      res.json({ success: true, data: { deleted: true } });
+      return;
+    }
+    if (isCloudinaryTracksEnabled()) {
+      await deleteCloudinaryTrack(req.params.id, req.user);
+      logAudit(req, 'track.delete', 'track', req.params.id);
+      res.json({ success: true, data: { deleted: true } });
+      return;
+    }
+    throw new NotFoundError('التراك غير موجود');
   } catch (err) { next(err); }
 });
 
