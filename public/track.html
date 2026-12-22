@@ -542,7 +542,10 @@
       curTime.textContent = Math.floor(audio.currentTime / 60) + ':' + String(Math.floor(audio.currentTime % 60)).padStart(2,'0');
     });
     audio.addEventListener('error', () => {
-      if (audio.src) alert('تعذر تحميل ملف الصوت. تحقق أن رابط Cloudinary غير محمي وأن صيغة الملف مدعومة في المتصفح.');
+      if (audio.src) {
+        const code = audio.error?.code;
+        if (code !== 1) alert('تعذر تحميل ملف الصوت بعد رفعه. أعد رفع التراك من Cloudinary أو افتح الرابط في تبويب جديد.');
+      }
     });
     audio.addEventListener('waiting', () => {
       playToggle.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
@@ -605,7 +608,7 @@
         document.querySelector('.video-screen > img').alt = track.title;
         if (track.audioUrl) {
           audio.src = track.audioUrl;
-          audio.crossOrigin = 'anonymous';
+          audio.removeAttribute('crossorigin');
           audio.load();
         }
         const artist = track.artist || {};
