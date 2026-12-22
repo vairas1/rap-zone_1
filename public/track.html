@@ -501,7 +501,7 @@
   </main>
 
   <script type="module">
-    const trackId = Number(new URLSearchParams(window.location.search).get('id') || new URLSearchParams(window.location.search).get('track') || 1);
+    const trackId = new URLSearchParams(window.location.search).get('id') || new URLSearchParams(window.location.search).get('track') || '1';
     const audio = document.getElementById('trackAudio');
     const bigPlay = document.getElementById('bigPlay');
     const playToggle = document.getElementById('playToggle');
